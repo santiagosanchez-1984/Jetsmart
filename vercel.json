@@ -5,6 +5,7 @@
     { "source": "/", "destination": "/api/index" }
   ],
   "functions": {
-    "api/verificar-cambios-vuelos.js": { "maxDuration": 60 }
+    "api/verificar-cambios-vuelos.js": { "maxDuration": 60 },
+    "api/alertas.js": { "maxDuration": 60 }
   }
 }

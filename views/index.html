@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🛫 Mis Vuelos</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%AB%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -524,6 +525,61 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
   .search-form { grid-template-columns: 1fr; }
   .est-cards { grid-template-columns: 1fr; }
 }
+/* ── Alertas de precio ── */
+.al-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+.al-form-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
+.al-form-grid > div { display:flex; flex-direction:column; gap:4px; }
+.al-form-grid label { font-size:11px; color:#666; font-weight:700; text-transform:uppercase; letter-spacing:.4px; }
+.al-form-grid input, .al-form-grid select { border:1.5px solid #d0dce8; border-radius:7px; padding:8px 12px; font-size:13px; color:#333; background:#fff; outline:none; }
+.al-form-grid input:focus, .al-form-grid select:focus { border-color:#345D8B; }
+.al-form-grid > div.al-tramo { grid-column:1 / -1; display:grid; flex-direction:initial; grid-template-columns:repeat(4, 1fr); gap:14px; background:#f5f9ff; border-radius:10px; padding:12px 14px; }
+.al-tramo > div { display:flex; flex-direction:column; gap:4px; }
+.al-tramo-tit { grid-column:1 / -1; justify-content:flex-start; text-align:left; font-size:13px; font-weight:800; color:#0A3560; display:flex; align-items:center; gap:10px; }
+.al-tramo.off > div:not(.al-tramo-tit) { opacity:.35; pointer-events:none; }
+.al-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:16px; margin-bottom:18px; }
+.al-card { background:#fff; border-radius:12px; box-shadow:0 1px 6px rgba(0,0,0,.08); overflow:hidden; display:flex; flex-direction:column; border:2px solid transparent; transition:border-color .15s; }
+.al-card.sel { border-color:#2196F3; }
+.al-card.pausada { opacity:.7; }
+.al-card-top { background:linear-gradient(135deg,#0A3560,#1a5a9a); color:#fff; padding:14px 16px; }
+.al-card-top .ruta { font-size:16px; font-weight:800; }
+.al-card-top .sub { font-size:11.5px; opacity:.8; margin-top:3px; }
+.al-card-body { padding:14px 16px; flex:1; display:flex; flex-direction:column; gap:10px; }
+.al-precio { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.al-precio .val { font-size:26px; font-weight:900; color:#0A3560; }
+.al-precio .pp { font-size:11.5px; color:#888; }
+.al-mini { display:flex; gap:8px; flex-wrap:wrap; }
+.al-mini span { font-size:11.5px; background:#f0f4f8; border-radius:6px; padding:3px 8px; color:#555; }
+.al-tramo-linea { font-size:12.5px; color:#333; display:flex; justify-content:space-between; gap:8px; border-bottom:1px dashed #e3e9f0; padding-bottom:6px; }
+.al-tramo-linea b { color:#0A3560; }
+.al-reco { font-size:12.5px; border-radius:8px; padding:8px 10px; border-left:4px solid #999; background:#f5f7fa; }
+.al-reco.verde { border-color:#2E7D32; background:#EDF7EE; }
+.al-reco.amarillo { border-color:#C9A227; background:#FFF8E1; }
+.al-reco.naranja { border-color:#E65100; background:#FFF3E0; }
+.al-reco.rojo { border-color:#C62828; background:#FFEBEE; }
+.al-estado { font-size:11px; color:#999; }
+.al-estado.err { color:#C62828; font-weight:700; }
+.al-acciones { display:flex; gap:6px; flex-wrap:wrap; padding:10px 16px; border-top:1px solid #eef2f7; background:#fafcff; }
+.al-acciones button { border:none; background:#e8eef5; color:#33475b; border-radius:7px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+.al-acciones button:hover { background:#d0dce8; }
+.al-acciones button.prim { background:#0A3560; color:#fff; }
+.al-badge { font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:10px; background:rgba(255,255,255,.2); margin-left:6px; vertical-align:middle; }
+.al-kpis { display:grid; grid-template-columns:repeat(6, 1fr); gap:10px; margin-bottom:16px; }
+.al-kpi { background:#f5f9ff; border-radius:10px; padding:12px; border-top:4px solid #2196F3; }
+.al-kpi .l { font-size:10.5px; color:#888; font-weight:800; text-transform:uppercase; letter-spacing:.4px; }
+.al-kpi .v { font-size:18px; font-weight:900; color:#0A3560; margin-top:4px; }
+.al-kpi.min { border-color:#2E7D32; } .al-kpi.min .v { color:#2E7D32; }
+.al-kpi.max { border-color:#C62828; } .al-kpi.max .v { color:#C62828; }
+.al-chart { position:relative; height:260px; }
+.al-dos { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.al-dos > div { min-width:0; }
+.al-baja { color:#2E7D32; font-weight:800; }
+.al-sube { color:#C62828; font-weight:800; }
+.al-vacio { text-align:center; padding:40px 20px; color:#888; }
+@media (max-width: 800px) {
+  .al-form-grid, .al-form-grid > div.al-tramo { grid-template-columns:1fr 1fr; }
+  .al-kpis { grid-template-columns:repeat(3, 1fr); }
+  .al-dos { grid-template-columns:1fr; }
+}
 </style>
 </head>
 <body>
@@ -543,6 +599,7 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
   <button onclick="showTab('importar')">📥 Importar Gmail</button>
   <button onclick="showTab('buscar')">🔍 Buscar Vuelos</button>
   <button onclick="showTab('estadisticas')">📈 Estadísticas</button>
+  <button onclick="showTab('alertas')">🔔 Alertas de precio</button>
 </nav>
 
 <main>
@@ -965,11 +1022,116 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
 
   </div>
 
+  <!-- ═══ TAB: ALERTAS DE PRECIO ═══ -->
+  <div id="tab-alertas" class="tab-content">
+
+    <div class="card" style="padding:18px 22px">
+      <div class="al-head">
+        <div>
+          <h2 style="margin-bottom:4px">🔔 Alertas de precio</h2>
+          <p style="margin:0">Elegí ruta y rango de fechas: se chequean solas <b>cada 6 horas</b> y te aviso por mail cuando baja el precio.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-orange" id="al-btn-chequear" onclick="chequearTodasAlertas()">
+            <span id="al-sp-chequear" class="spinner"></span><span>🔄 Chequear ahora</span>
+          </button>
+          <button class="btn btn-primary" onclick="abrirFormAlerta()">➕ Nueva alerta</button>
+        </div>
+      </div>
+      <div id="al-msg" class="msg" style="margin-top:12px;margin-bottom:0"></div>
+    </div>
+
+    <!-- Formulario -->
+    <div class="card" id="al-form" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2 style="margin:0" id="al-form-tit">➕ Nueva alerta</h2>
+        <button class="btn" style="padding:6px 12px;background:#e8eef5;color:#444" onclick="cerrarFormAlerta()">✕</button>
+      </div>
+      <div class="al-form-grid">
+        <div><label>Nombre (opcional)</label><input type="text" id="al-f-nombre" placeholder="Ej: Floripa verano"></div>
+        <div><label>Origen</label><select id="al-f-origen"></select></div>
+        <div><label>Destino</label><select id="al-f-destino"></select></div>
+        <div><label>Pasajeros</label><input type="number" id="al-f-pax" min="1" max="9" value="1"></div>
+
+        <div class="al-tramo">
+          <div class="al-tramo-tit">🛫 Ida — ¿entre qué fechas puede salir?</div>
+          <div><label>Desde</label><input type="date" id="al-f-ida-desde"></div>
+          <div><label>Hasta</label><input type="date" id="al-f-ida-hasta"></div>
+        </div>
+
+        <div class="al-tramo" id="al-tramo-vuelta">
+          <div class="al-tramo-tit">🛬 Vuelta
+            <label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:12px;color:#555;letter-spacing:0;cursor:pointer">
+              <input type="checkbox" id="al-f-con-vuelta" checked onchange="toggleVueltaAlerta()" style="width:auto"> Monitorear también la vuelta
+            </label>
+          </div>
+          <div><label>Desde</label><input type="date" id="al-f-vuelta-desde"></div>
+          <div><label>Hasta</label><input type="date" id="al-f-vuelta-hasta"></div>
+        </div>
+
+        <div><label>Precio objetivo (opcional)</label><input type="number" id="al-f-objetivo" placeholder="Total del viaje, ej 900000"></div>
+        <div style="grid-column:span 2"><label>Avisarme a</label><input type="email" id="al-f-email" placeholder="tu@mail.com"></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:16px">
+        <button class="btn btn-primary" id="al-btn-guardar" onclick="guardarAlerta()">
+          <span id="al-sp-guardar" class="spinner"></span><span id="al-txt-guardar">💾 Crear alerta</span>
+        </button>
+        <span style="font-size:12px;color:#888">Al guardar hago el primer chequeo y te mando un mail con el precio de partida.</span>
+      </div>
+      <div id="al-form-msg" class="msg"></div>
+    </div>
+
+    <div id="al-lista" class="al-grid"></div>
+
+    <!-- Estadisticas de la alerta seleccionada -->
+    <div class="card" id="al-stats" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <h2 style="margin:0" id="al-stats-tit">📊 Estadísticas</h2>
+        <button class="btn" style="padding:6px 12px;background:#e8eef5;color:#444" onclick="cerrarStatsAlerta()">✕</button>
+      </div>
+      <div id="al-stats-vacio" class="al-vacio" style="display:none">Todavía no hay chequeos para esta alerta.</div>
+      <div id="al-stats-contenido">
+        <div class="al-kpis">
+          <div class="al-kpi"><div class="l">Precio actual</div><div class="v" id="al-k-actual">–</div></div>
+          <div class="al-kpi min"><div class="l">Mínimo</div><div class="v" id="al-k-min">–</div></div>
+          <div class="al-kpi max"><div class="l">Máximo</div><div class="v" id="al-k-max">–</div></div>
+          <div class="al-kpi"><div class="l">Promedio</div><div class="v" id="al-k-prom">–</div></div>
+          <div class="al-kpi"><div class="l">Desde que empezó</div><div class="v" id="al-k-var">–</div></div>
+          <div class="al-kpi"><div class="l">Chequeos</div><div class="v" id="al-k-n">–</div></div>
+        </div>
+        <div class="card" style="box-shadow:none;border:1px solid #e8eef5">
+          <h2>Evolución del mejor precio del viaje</h2>
+          <div class="al-chart"><canvas id="al-chart-evol"></canvas></div>
+        </div>
+        <div class="card" style="box-shadow:none;border:1px solid #e8eef5">
+          <h2>Precio actual por fecha <span style="font-size:12px;color:#888;font-weight:600">(por persona)</span></h2>
+          <div class="al-chart"><canvas id="al-chart-fechas"></canvas></div>
+        </div>
+        <div class="al-dos">
+          <div>
+            <h2 style="font-size:15px;color:#0A3560;margin-bottom:8px">📅 Detalle por fecha</h2>
+            <div class="tabla-wrap" style="max-height:380px;overflow-y:auto">
+              <table><thead><tr><th>Tramo</th><th>Fecha</th><th style="text-align:right">Ahora</th><th style="text-align:right">Mín.</th><th style="text-align:right">Máx.</th><th style="text-align:right">Cambios</th></tr></thead>
+              <tbody id="al-t-fechas"></tbody></table>
+            </div>
+          </div>
+          <div>
+            <h2 style="font-size:15px;color:#0A3560;margin-bottom:8px">🕒 Historial de chequeos</h2>
+            <div class="tabla-wrap" style="max-height:380px;overflow-y:auto">
+              <table><thead><tr><th>Chequeo</th><th>Mejor combinación</th><th style="text-align:right">Total</th><th style="text-align:right">Var.</th></tr></thead>
+              <tbody id="al-t-chequeos"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </main>
 
 <script>
 var reservas = [];
-var TABS     = ['reservas','indicadores','importar','buscar','estadisticas'];
+var TABS     = ['reservas','indicadores','importar','buscar','estadisticas','alertas'];
 
 // ── API ──
 function apiFetch(url, options) {
@@ -986,7 +1148,7 @@ function apiFetch(url, options) {
   });
 }
 function cerrarSesion() {
-  fetch('/api/logout', { method: 'POST' }).then(function() { location.reload(); });
+  fetch('/api/login?action=logout', { method: 'POST' }).then(function() { location.reload(); });
 }
 var CIUDADES = [
   'Buenos Aires (AEP)','Buenos Aires (EZE)','Resistencia','Cordoba',
@@ -1027,6 +1189,7 @@ function showTab(nombre) {
   if (idx >= 0) document.querySelectorAll('nav button')[idx].classList.add('active');
   if (nombre === 'indicadores') renderIndicadores();
   if (nombre === 'estadisticas') initEstadisticas();
+  if (nombre === 'alertas') initAlertas();
 }
 
 // ── Toggle Precio $ (JetSMART) / Millas (Smiles) ───────────────
@@ -2560,6 +2723,336 @@ function smDiagnostico() {
       el.innerHTML = '❌ Error al consultar la API de Smiles.';
       el.style.color = '#C62828';
     });
+}
+
+// ── Alertas de precio ──────────────────────────────────────────
+var AL_LUGARES = [
+  ['BUE', 'Buenos Aires (AEP + EZE)'], ['AEP', 'Buenos Aires (AEP)'], ['EZE', 'Buenos Aires (EZE)'],
+  ['FLN', 'Florianópolis'], ['GIG', 'Río de Janeiro'], ['RES', 'Resistencia'], ['COR', 'Córdoba'],
+  ['MDZ', 'Mendoza'], ['BRC', 'Bariloche'], ['NQN', 'Neuquén'], ['USH', 'Ushuaia'], ['FTE', 'El Calafate'],
+  ['IGR', 'Puerto Iguazú'], ['TUC', 'Tucumán'], ['ASU', 'Asunción'], ['SCL', 'Santiago de Chile'],
+];
+var ALERTAS = [];
+var AL_EMAIL_DEFAULT = '';
+var AL_EDIT_ID = null;
+var AL_SEL = null;
+var alChartEvol = null, alChartFechas = null;
+var AL_DIAS = ['dom','lun','mar','mié','jue','vie','sáb'];
+
+function alLugar(c) { var x = AL_LUGARES.find(function(l) { return l[0] === c; }); return x ? x[1] : c; }
+function alPeso(n) { return n === null || n === undefined ? '–' : '$' + numARS(Math.round(n)); }
+function alFecha(iso) {
+  if (!iso) return '';
+  var d = new Date(iso + 'T12:00:00Z');
+  return AL_DIAS[d.getUTCDay()] + ' ' + iso.slice(8, 10) + '/' + iso.slice(5, 7);
+}
+function alEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function alHace(fechaStr) {
+  if (!fechaStr) return 'nunca';
+  var t = new Date(fechaStr.replace(' ', 'T') + '-03:00').getTime();
+  var min = Math.round((Date.now() - t) / 60000);
+  if (min < 1) return 'recién';
+  if (min < 60) return 'hace ' + min + ' min';
+  var h = Math.round(min / 60);
+  if (h < 48) return 'hace ' + h + ' h';
+  return 'hace ' + Math.round(h / 24) + ' días';
+}
+function alMsg(id, texto, tipo) {
+  var el = document.getElementById(id);
+  el.textContent = texto;
+  el.className = 'msg ' + tipo + ' show';
+}
+
+function initAlertas() {
+  ['al-f-origen', 'al-f-destino'].forEach(function(id) {
+    var sel = document.getElementById(id);
+    if (sel.options.length) return;
+    sel.innerHTML = AL_LUGARES.map(function(l) { return '<option value="' + l[0] + '">' + l[1] + '</option>'; }).join('');
+  });
+  cargarAlertas();
+}
+
+function cargarAlertas() {
+  apiFetch('/api/alertas?action=listar').then(function(d) {
+    ALERTAS = d.alertas || [];
+    AL_EMAIL_DEFAULT = d.emailPorDefecto || '';
+    renderAlertas();
+    if (AL_SEL && ALERTAS.some(function(a) { return a.id === AL_SEL; })) verStatsAlerta(AL_SEL);
+    else cerrarStatsAlerta();
+  }).catch(function(e) { alMsg('al-msg', 'Error al cargar las alertas: ' + e.message, 'error'); });
+}
+
+function renderAlertas() {
+  var cont = document.getElementById('al-lista');
+  if (!ALERTAS.length) {
+    cont.innerHTML = '<div class="card al-vacio" style="grid-column:1/-1"><div style="font-size:40px;margin-bottom:8px">🔕</div>' +
+      'Todavía no tenés alertas. Tocá <b>➕ Nueva alerta</b> para crear la primera.</div>';
+    return;
+  }
+  var hoy = new Date().toISOString().slice(0, 10);
+  cont.innerHTML = ALERTAS.map(function(a) {
+    var vencida = a.idaHasta < hoy;
+    var det = a.detalle || {};
+    var conVuelta = !!(a.vueltaDesde && a.vueltaHasta);
+    var badge = vencida ? 'Vencida' : a.activa ? '● Activa' : '⏸ Pausada';
+    var tramo = function(t, ico) {
+      return t ? '<div class="al-tramo-linea"><span>' + ico + ' <b>' + alFecha(t.fecha) + '</b> · ' + alEsc(t.vuelo) + ' ' + alEsc(t.hora) +
+        ' · ' + t.origen + '→' + t.destino + '</span><b>' + alPeso(t.precio) + '</b></div>' : '';
+    };
+    var estadoErr = /^Error/.test(a.ultimoEstado || '');
+    return '<div class="al-card' + (a.id === AL_SEL ? ' sel' : '') + (!a.activa || vencida ? ' pausada' : '') + '">' +
+      '<div class="al-card-top">' +
+        '<div class="ruta">' + alEsc(alLugar(a.origen)) + ' → ' + alEsc(alLugar(a.destino)) + '<span class="al-badge">' + badge + '</span></div>' +
+        '<div class="sub">' + (a.nombre ? alEsc(a.nombre) + ' · ' : '') + '🛫 ' + alFecha(a.idaDesde) + ' a ' + alFecha(a.idaHasta) +
+          (conVuelta ? ' · 🛬 ' + alFecha(a.vueltaDesde) + ' a ' + alFecha(a.vueltaHasta) : ' · solo ida') + ' · 👥 ' + a.pasajeros + '</div>' +
+      '</div>' +
+      '<div class="al-card-body">' +
+        (a.ultimoTotal !== null
+          ? '<div class="al-precio"><div><div class="val">' + alPeso(a.ultimoTotal) + '</div>' +
+              (a.pasajeros > 1 && det.porPersona ? '<div class="pp">' + alPeso(det.porPersona) + ' por persona</div>' : '<div class="pp">mejor precio del viaje</div>') + '</div>' +
+              (a.precioObjetivo ? '<div class="pp">🎯 objetivo ' + alPeso(a.precioObjetivo) + '</div>' : '') + '</div>' +
+            '<div class="al-mini"><span>🏆 Mín. histórico ' + alPeso(a.minHistorico) + '</span>' +
+              (a.minHistorico !== null && a.ultimoTotal > a.minHistorico ? '<span>+' + alPeso(a.ultimoTotal - a.minHistorico) + ' sobre el mín.</span>' : '<span style="background:#EDF7EE;color:#2E7D32">🔥 en su mínimo</span>') + '</div>' +
+            tramo(det.ida, '🛫') + tramo(det.vuelta, '🛬') +
+            (det.reco ? '<div class="al-reco ' + det.reco.nivel + '"><b>¿Comprar?</b> ' + alEsc(det.reco.texto) + '</div>' : '')
+          : '<div class="al-vacio" style="padding:14px">' + (a.ultimoChequeo ? 'Sin vuelos con precio en el rango.' : 'Esperando el primer chequeo…') + '</div>') +
+        '<div class="al-estado' + (estadoErr ? ' err' : '') + '">🕒 Último chequeo: ' + alHace(a.ultimoChequeo) +
+          (a.ultimoEstado && a.ultimoEstado !== 'OK' ? ' · ' + alEsc(a.ultimoEstado) : '') +
+          (a.email ? ' · ✉️ ' + alEsc(a.email) : '') + '</div>' +
+      '</div>' +
+      '<div class="al-acciones">' +
+        '<button class="prim" onclick="verStatsAlerta(\'' + a.id + '\')">📊 Estadísticas</button>' +
+        '<button onclick="chequearAlerta(\'' + a.id + '\', this)">🔄 Chequear</button>' +
+        (vencida ? '' : '<button onclick="pausarAlerta(\'' + a.id + '\', ' + (!a.activa) + ')">' + (a.activa ? '⏸ Pausar' : '▶ Reanudar') + '</button>') +
+        '<button onclick="abrirFormAlerta(\'' + a.id + '\')">✏️ Editar</button>' +
+        '<button onclick="eliminarAlerta(\'' + a.id + '\')">🗑</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+// ── Form ───────────────────────────────────────────────────────
+function toggleVueltaAlerta() {
+  var on = document.getElementById('al-f-con-vuelta').checked;
+  document.getElementById('al-tramo-vuelta').classList.toggle('off', !on);
+}
+
+function abrirFormAlerta(id) {
+  var a = id ? ALERTAS.find(function(x) { return x.id === id; }) : null;
+  AL_EDIT_ID = a ? a.id : null;
+  document.getElementById('al-form-tit').textContent = a ? '✏️ Editar alerta' : '➕ Nueva alerta';
+  document.getElementById('al-txt-guardar').textContent = a ? '💾 Guardar cambios' : '💾 Crear alerta';
+  document.getElementById('al-f-nombre').value = a ? a.nombre : '';
+  document.getElementById('al-f-origen').value = a ? a.origen : 'BUE';
+  document.getElementById('al-f-destino').value = a ? a.destino : 'FLN';
+  document.getElementById('al-f-pax').value = a ? a.pasajeros : 1;
+  document.getElementById('al-f-ida-desde').value = a ? a.idaDesde : '';
+  document.getElementById('al-f-ida-hasta').value = a ? a.idaHasta : '';
+  var conVuelta = a ? !!(a.vueltaDesde && a.vueltaHasta) : true;
+  document.getElementById('al-f-con-vuelta').checked = conVuelta;
+  document.getElementById('al-f-vuelta-desde').value = a ? a.vueltaDesde : '';
+  document.getElementById('al-f-vuelta-hasta').value = a ? a.vueltaHasta : '';
+  document.getElementById('al-f-objetivo').value = a && a.precioObjetivo ? a.precioObjetivo : '';
+  document.getElementById('al-f-email').value = a ? (a.email || AL_EMAIL_DEFAULT) : AL_EMAIL_DEFAULT;
+  document.getElementById('al-form-msg').className = 'msg';
+  toggleVueltaAlerta();
+  var f = document.getElementById('al-form');
+  f.style.display = 'block';
+  f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function cerrarFormAlerta() {
+  AL_EDIT_ID = null;
+  document.getElementById('al-form').style.display = 'none';
+}
+
+function guardarAlerta() {
+  var conVuelta = document.getElementById('al-f-con-vuelta').checked;
+  var data = {
+    id: AL_EDIT_ID,
+    nombre: document.getElementById('al-f-nombre').value,
+    origen: document.getElementById('al-f-origen').value,
+    destino: document.getElementById('al-f-destino').value,
+    pasajeros: document.getElementById('al-f-pax').value,
+    idaDesde: document.getElementById('al-f-ida-desde').value,
+    idaHasta: document.getElementById('al-f-ida-hasta').value,
+    vueltaDesde: conVuelta ? document.getElementById('al-f-vuelta-desde').value : '',
+    vueltaHasta: conVuelta ? document.getElementById('al-f-vuelta-hasta').value : '',
+    precioObjetivo: document.getElementById('al-f-objetivo').value,
+    email: document.getElementById('al-f-email').value,
+  };
+  var btn = document.getElementById('al-btn-guardar'), sp = document.getElementById('al-sp-guardar');
+  btn.disabled = true; sp.classList.add('show');
+  alMsg('al-form-msg', 'Guardando y haciendo el primer chequeo de precios…', 'info');
+  apiFetch('/api/alertas?action=' + (AL_EDIT_ID ? 'editar' : 'crear'), { method: 'POST', body: data })
+    .then(function(r) {
+      btn.disabled = false; sp.classList.remove('show');
+      if (!r.ok) { alMsg('al-form-msg', r.msg || 'No se pudo guardar', 'error'); return; }
+      cerrarFormAlerta();
+      AL_SEL = r.id;
+      var res = r.resultado || {};
+      alMsg('al-msg', '✅ Alerta guardada' + (res.total ? '. Precio de partida: ' + alPeso(res.total) : '') +
+        (res.mailEnviado ? ' · te mandé un mail de confirmación.' : res.mailError ? ' · ⚠️ no se pudo mandar el mail: ' + res.mailError : '.'), 'ok');
+      cargarAlertas();
+    })
+    .catch(function(e) { btn.disabled = false; sp.classList.remove('show'); alMsg('al-form-msg', 'Error: ' + e.message, 'error'); });
+}
+
+// ── Acciones ───────────────────────────────────────────────────
+function chequearAlerta(id, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Chequeando…'; }
+  apiFetch('/api/alertas?action=chequear', { method: 'POST', body: { id: id } })
+    .then(function(r) {
+      var res = (r.resultados || [])[0] || {};
+      var txt = res.estado === 'error' ? '⚠️ Error al consultar: ' + res.error
+        : res.total == null ? 'Sin vuelos con precio en el rango.'
+        : 'Precio actual ' + alPeso(res.total) + (res.anterior != null && res.anterior !== res.total
+            ? (res.total < res.anterior ? ' · ⬇️ bajó ' + alPeso(res.anterior - res.total) : ' · ⬆️ subió ' + alPeso(res.total - res.anterior)) : ' · sin cambios') +
+          (res.mailEnviado ? ' · ✉️ mail enviado' : '');
+      alMsg('al-msg', txt, res.estado === 'error' ? 'error' : 'ok');
+      cargarAlertas();
+    })
+    .catch(function(e) { alMsg('al-msg', 'Error: ' + e.message, 'error'); cargarAlertas(); });
+}
+
+function chequearTodasAlertas() {
+  var btn = document.getElementById('al-btn-chequear'), sp = document.getElementById('al-sp-chequear');
+  btn.disabled = true; sp.classList.add('show');
+  apiFetch('/api/alertas?action=chequear', { method: 'POST', body: {} })
+    .then(function(r) {
+      btn.disabled = false; sp.classList.remove('show');
+      var res = r.resultados || [];
+      var bajas = res.filter(function(x) { return x.aviso && x.aviso !== 'inicio'; }).length;
+      alMsg('al-msg', '🔄 Chequeé ' + res.length + (res.length === 1 ? ' alerta' : ' alertas') +
+        (bajas ? ' · ⬇️ ' + bajas + ' con baja de precio' : ' · sin bajas'), 'ok');
+      cargarAlertas();
+    })
+    .catch(function(e) { btn.disabled = false; sp.classList.remove('show'); alMsg('al-msg', 'Error: ' + e.message, 'error'); });
+}
+
+function pausarAlerta(id, activa) {
+  apiFetch('/api/alertas?action=pausar', { method: 'POST', body: { id: id, activa: activa } })
+    .then(function() { cargarAlertas(); })
+    .catch(function(e) { alMsg('al-msg', 'Error: ' + e.message, 'error'); });
+}
+
+function eliminarAlerta(id) {
+  var a = ALERTAS.find(function(x) { return x.id === id; });
+  if (!a || !confirm('¿Eliminar la alerta ' + alLugar(a.origen) + ' → ' + alLugar(a.destino) + '?')) return;
+  apiFetch('/api/alertas?action=eliminar', { method: 'POST', body: { id: id } })
+    .then(function() { if (AL_SEL === id) AL_SEL = null; cargarAlertas(); })
+    .catch(function(e) { alMsg('al-msg', 'Error: ' + e.message, 'error'); });
+}
+
+// ── Estadisticas ───────────────────────────────────────────────
+function cerrarStatsAlerta() {
+  AL_SEL = null;
+  document.getElementById('al-stats').style.display = 'none';
+  document.querySelectorAll('.al-card.sel').forEach(function(c) { c.classList.remove('sel'); });
+}
+
+function verStatsAlerta(id) {
+  var a = ALERTAS.find(function(x) { return x.id === id; });
+  if (!a) return;
+  AL_SEL = id;
+  renderAlertas();
+  var panel = document.getElementById('al-stats');
+  panel.style.display = 'block';
+  document.getElementById('al-stats-tit').textContent = '📊 ' + alLugar(a.origen) + ' → ' + alLugar(a.destino) + (a.nombre ? ' · ' + a.nombre : '');
+  apiFetch('/api/alertas?action=historial&id=' + encodeURIComponent(id))
+    .then(function(h) { renderStatsAlerta(a, h); })
+    .catch(function(e) { alMsg('al-msg', 'Error al cargar estadísticas: ' + e.message, 'error'); });
+}
+
+function renderStatsAlerta(a, h) {
+  var chequeos = (h.chequeos || []).filter(function(c) { return c.total !== null; });
+  var vacio = !chequeos.length;
+  document.getElementById('al-stats-vacio').style.display = vacio ? 'block' : 'none';
+  document.getElementById('al-stats-contenido').style.display = vacio ? 'none' : 'block';
+  if (vacio) return;
+
+  var totales = chequeos.map(function(c) { return c.total; });
+  var min = Math.min.apply(null, totales), max = Math.max.apply(null, totales);
+  var prom = totales.reduce(function(s, x) { return s + x; }, 0) / totales.length;
+  var actual = totales[totales.length - 1], inicial = totales[0];
+  document.getElementById('al-k-actual').textContent = alPeso(actual);
+  document.getElementById('al-k-min').textContent = alPeso(min);
+  document.getElementById('al-k-max').textContent = alPeso(max);
+  document.getElementById('al-k-prom').textContent = alPeso(prom);
+  var dv = actual - inicial;
+  document.getElementById('al-k-var').innerHTML = dv === 0 ? '=' :
+    '<span class="' + (dv < 0 ? 'al-baja' : 'al-sube') + '">' + (dv < 0 ? '▼ ' : '▲ ') + alPeso(Math.abs(dv)) + '</span>';
+  document.getElementById('al-k-n').textContent = chequeos.length;
+
+  // Evolucion del total
+  if (alChartEvol) alChartEvol.destroy();
+  alChartEvol = new Chart(document.getElementById('al-chart-evol'), {
+    type: 'line',
+    data: {
+      labels: chequeos.map(function(c) { return c.fecha.slice(8, 10) + '/' + c.fecha.slice(5, 7) + ' ' + c.fecha.slice(11, 16); }),
+      datasets: [
+        { label: 'Mejor precio del viaje', data: totales, borderColor: '#0A3560', backgroundColor: 'rgba(33,150,243,.12)', fill: true, tension: .25, pointRadius: 3, borderWidth: 2.5 },
+        { label: 'Mínimo', data: totales.map(function() { return min; }), borderColor: '#2E7D32', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
+      ].concat(a.precioObjetivo ? [{ label: 'Objetivo', data: totales.map(function() { return a.precioObjetivo; }), borderColor: '#E65100', borderDash: [3, 3], pointRadius: 0, borderWidth: 1.5 }] : []),
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { tooltip: { callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + alPeso(c.raw); } } } },
+      scales: { y: { ticks: { callback: function(v) { return '$' + Math.round(v / 1000) + 'k'; } } }, x: { grid: { display: false } } },
+    },
+  });
+
+  // Precio actual / min / max por fecha (a partir de los cambios registrados)
+  var porFecha = {};
+  (h.precios || []).forEach(function(p) {
+    var k = p.tramo + '|' + p.fechaVuelo;
+    var f = porFecha[k] || (porFecha[k] = { tramo: p.tramo, fecha: p.fechaVuelo, min: p.precio, max: p.precio, cambios: -1 });
+    f.actual = p.precio; f.vuelo = p.vuelo + ' ' + p.hora + ' ' + p.origen;
+    f.min = Math.min(f.min, p.precio); f.max = Math.max(f.max, p.precio); f.cambios++;
+  });
+  var filas = Object.values(porFecha).sort(function(x, y) { return x.tramo.localeCompare(y.tramo) || x.fecha.localeCompare(y.fecha); });
+  var idas = filas.filter(function(f) { return f.tramo === 'IDA'; });
+  var vueltas = filas.filter(function(f) { return f.tramo === 'VUELTA'; });
+  var minIda = idas.length ? Math.min.apply(null, idas.map(function(f) { return f.actual; })) : null;
+  var minVuelta = vueltas.length ? Math.min.apply(null, vueltas.map(function(f) { return f.actual; })) : null;
+
+  if (alChartFechas) alChartFechas.destroy();
+  var datasets = [{
+    label: '🛫 Ida', data: idas.map(function(f) { return { x: alFecha(f.fecha), y: f.actual }; }),
+    backgroundColor: idas.map(function(f) { return f.actual === minIda ? '#2196F3' : '#90CAF9'; }), borderRadius: 4,
+  }];
+  if (vueltas.length) datasets.push({
+    label: '🛬 Vuelta', data: vueltas.map(function(f) { return { x: alFecha(f.fecha), y: f.actual }; }),
+    backgroundColor: vueltas.map(function(f) { return f.actual === minVuelta ? '#E65100' : '#FFCC80'; }), borderRadius: 4,
+  });
+  alChartFechas = new Chart(document.getElementById('al-chart-fechas'), {
+    type: 'bar',
+    data: { labels: idas.map(function(f) { return alFecha(f.fecha); }).concat(vueltas.map(function(f) { return alFecha(f.fecha); })), datasets: datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { tooltip: { callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + alPeso(c.raw.y); } } } },
+      scales: { y: { ticks: { callback: function(v) { return '$' + Math.round(v / 1000) + 'k'; } } }, x: { grid: { display: false } } },
+    },
+  });
+
+  document.getElementById('al-t-fechas').innerHTML = filas.map(function(f) {
+    var esMin = f.actual === (f.tramo === 'IDA' ? minIda : minVuelta);
+    return '<tr' + (esMin ? ' style="background:#EDF7EE"' : '') + '><td>' + (f.tramo === 'IDA' ? '🛫 Ida' : '🛬 Vuelta') + '</td>' +
+      '<td><b>' + alFecha(f.fecha) + '</b><div style="font-size:11px;color:#888">' + alEsc(f.vuelo) + '</div></td>' +
+      '<td style="text-align:right;font-weight:800' + (esMin ? ';color:#2E7D32' : '') + '">' + alPeso(f.actual) + (esMin ? ' 🏆' : '') + '</td>' +
+      '<td style="text-align:right;color:#2E7D32">' + alPeso(f.min) + '</td>' +
+      '<td style="text-align:right;color:#C62828">' + alPeso(f.max) + '</td>' +
+      '<td style="text-align:right">' + f.cambios + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" class="no-data">Sin datos por fecha.</td></tr>';
+
+  document.getElementById('al-t-chequeos').innerHTML = chequeos.slice().reverse().map(function(c) {
+    var v = c.variacion;
+    return '<tr><td style="white-space:nowrap">' + c.fecha.slice(8, 10) + '/' + c.fecha.slice(5, 7) + ' ' + c.fecha.slice(11, 16) +
+        (c.aviso ? '<div style="font-size:10.5px;color:#E65100;font-weight:700">' + (c.aviso.indexOf('mail') >= 0 ? '✉️ ' : '') + alEsc(c.aviso.replace(' (mail)', '')) + '</div>' : '') + '</td>' +
+      '<td style="font-size:12px">🛫 ' + alFecha(c.fechaIda) + (c.fechaVuelta ? ' · 🛬 ' + alFecha(c.fechaVuelta) : '') + '</td>' +
+      '<td style="text-align:right;font-weight:800">' + alPeso(c.total) + '</td>' +
+      '<td style="text-align:right">' + (v === null || v === 0 ? '<span style="color:#aaa">=</span>' :
+        '<span class="' + (v < 0 ? 'al-baja' : 'al-sube') + '">' + (v < 0 ? '▼ ' : '▲ ') + alPeso(Math.abs(v)) + '</span>') + '</td></tr>';
+  }).join('');
 }
 </script>
 </body>

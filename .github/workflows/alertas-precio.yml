@@ -1,0 +1,29 @@
+# Chequeo automatico de las Alertas de precio cada 6 horas.
+# Llama al endpoint /api/alertas?action=cron de la app en Vercel, que consulta
+# los precios de todas las alertas activas y manda los mails si bajaron.
+#
+# Requiere el secret CRON_SECRET en el repo (Settings → Secrets and variables
+# → Actions) con el mismo valor que la variable CRON_SECRET de Vercel.
+# Se puede correr a mano desde la pestaña Actions → "Alertas de precio" → Run workflow.
+name: Alertas de precio
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'   # 00, 06, 12 y 18 UTC (21, 03, 09 y 15 hs Argentina)
+  workflow_dispatch:
+
+jobs:
+  chequear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chequear alertas
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL || 'https://jetsmart-three.vercel.app' }}
+        run: |
+          status=$(curl -sS -o resp.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$APP_URL/api/alertas?action=cron")
+          cat resp.json; echo
+          test "$status" = "200"

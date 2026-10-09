@@ -1,4 +1,4 @@
-// Setup de un solo uso para autorizar acceso de solo lectura a Gmail.
+// Setup de un solo uso para autorizar Gmail: lectura (importar reservas) y envio (alertas de precio).
 //
 // Antes de correr esto:
 //   1. En Google Cloud Console: habilitar "Gmail API" en el proyecto.
@@ -33,10 +33,11 @@ const oauth2Client = new OAuth2Client(
 const authUrl = oauth2Client.generateAuthUrl({
   access_type: 'offline',
   prompt: 'consent', // fuerza a devolver refresh_token aunque ya hayas autorizado antes
-  scope: ['https://www.googleapis.com/auth/gmail.readonly']
+  // readonly: Importar desde Gmail / verificar cambios. send: mails de Alertas de precio.
+  scope: ['https://www.googleapis.com/auth/gmail.readonly', 'https://www.googleapis.com/auth/gmail.send']
 });
 
-console.log('\nAbrí esta URL en el navegador y aceptá el permiso de solo lectura de Gmail:\n');
+console.log('\nAbrí esta URL en el navegador y aceptá los permisos de Gmail (leer y enviar):\n');
 console.log(authUrl + '\n');
 
 const server = http.createServer(async (req, res) => {
