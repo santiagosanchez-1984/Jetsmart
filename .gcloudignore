@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+.env*
+!.env.example
+.vercel
+zip
+*.zip
+*.har
+*.png
+*.bat
+*.log
+/*.gs
+/Index.html
