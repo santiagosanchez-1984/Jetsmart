@@ -638,7 +638,7 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
 .mv-talon .h { font: 700 16px 'Red Hat Display', sans-serif; }
 .mv-talon .mv-sello { margin-top: auto; align-self: flex-start; }
 .mv-sello, .mv-est { border-radius: 999px; padding: 5px 12px; font: 800 13px 'Red Hat Display', sans-serif; white-space: nowrap; display: inline-block; }
-.e-Tomado { background: #1f9d55; color: #fff; } .e-Abierto { background: #f2b01e; color: #3a2600; } .e-Pendiente { background: #2f6fdb; color: #fff; } .e-Perdido { background: #e03131; color: #fff; } .e-Otro { background: #5a6779; color: #fff; }
+.e-Tomado { background: #1f9d55; color: #fff; } .e-Abierto { background: #f2b01e; color: #3a2600; } .e-Pendiente { background: #2f6fdb; color: #fff; } .e-Perdido { background: #e03131; color: #fff; } .e-Devuelto { background: #7048e8; color: #fff; } .e-Otro { background: #5a6779; color: #fff; }
 @media (max-width: 560px) {
   .mv-pase { grid-template-columns: minmax(0,1fr); }
   .mv-talon { border-left: 0; border-top: 2px dashed rgba(255,255,255,.35); flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
@@ -694,6 +694,17 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
 .mv-leg .cambio { color: #e8590c; font-weight: 700; }
 .mv-leg.vacio { color: #5a6779; font-size: 13px; display: block; text-align: center; }
 .mv-det { padding: 4px 0 14px; }
+.mv-devm { color: #7048e8 !important; font-weight: 700 !important; }
+.mv-dev { background: #f3f0ff; border: 1px solid #d0c4fb; border-radius: 12px; padding: 12px 14px; margin: 6px 0 10px; }
+.mv-dev-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; color: #4c2fc4; }
+.mv-dev-top b { font: 800 15px 'Red Hat Display', sans-serif; }
+.mv-dev-top em { font: 900 19px 'Red Hat Display', sans-serif; font-style: normal; }
+.mv-dev small { color: #5a5480; font-size: 12.5px; }
+.mv-dev-gc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.mv-dev-gc span { font-size: 12px; color: #5a5480; }
+.mv-dev-gc b { font: 700 15px ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #24344d; word-break: break-all; }
+.mv-dev-gc .mv-btn { padding: 5px 10px; font-size: 12.5px; }
+.mv-dev-res { background: #f3f0ff; color: #4c2fc4; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; font-size: 14px; }
 .mv-det .mv-acc { margin-top: 10px; }
 .mv-mas { text-align: center; margin-top: 10px; }
 @media (max-width: 760px) { .mv-res { grid-template-columns: minmax(0,1fr) auto; } .mv-res .mv-leg { grid-column: 1 / -1; } .mv-res .mv-est { grid-row: 1; grid-column: 2; justify-self: end; } }
@@ -777,6 +788,7 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
         <button class="mv-chip" data-f="Abierto">Abiertos</button>
         <button class="mv-chip" data-f="Tomado">Volados</button>
         <button class="mv-chip" data-f="Perdido">No los tomé</button>
+        <button class="mv-chip" data-f="Devuelto">Devueltos</button>
         <input id="mv-buscar" type="search" placeholder="Código, persona, ciudad o vuelo" aria-label="Buscar reserva">
         <select id="mv-titular" aria-label="Persona"><option value="">Todas las personas</option></select>
       </div>
@@ -1423,8 +1435,8 @@ function dmy(f) { var p = String(f || '').split('/'); return p.length === 3 ? ne
 function hoy0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
 function fCorta(f) { var x = dmy(f); if (!x) return f || ''; return x.getDate() + ' ' + MV_MES[x.getMonth()] + (x.getFullYear() !== new Date().getFullYear() ? ' ' + String(x.getFullYear()).slice(2) : ''); }
 function fLarga(f) { var x = dmy(f); return x ? MV_DIA[x.getDay()] + ' ' + x.getDate() + ' ' + MV_MES[x.getMonth()] : (f || ''); }
-var MV_SELLO = { Tomado: '✓ Volado', Abierto: '↺ Abierto', Pendiente: '⏳ Pendiente', Perdido: '✗ No lo tomé' };
-var MV_COLOR = { Pendiente: '#2f6fdb', Abierto: '#f2b01e', Tomado: '#1f9d55', Perdido: '#e03131' };
+var MV_SELLO = { Tomado: '✓ Volado', Abierto: '↺ Abierto', Pendiente: '⏳ Pendiente', Perdido: '✗ No lo tomé', Devuelto: '↩ Devuelto' };
+var MV_COLOR = { Pendiente: '#2f6fdb', Abierto: '#f2b01e', Tomado: '#1f9d55', Perdido: '#e03131', Devuelto: '#7048e8' };
 function claseEst(e) { return MV_SELLO[e] ? 'e-' + e : 'e-Otro'; }
 function sello(e) { return MV_SELLO[e] || e || 'Sin estado'; }
 var AVION = '<svg class="avion" width="30" height="22" viewBox="-15 -11 30 22" aria-hidden="true"><path d="M-13 1l6-1.4 6.2-8.6 2.8-.6-3 8 6-1.4 2.2-2.8 1.6-.4-1.1 4.8-5.2 1.9-6 1.4 1.6 8.2-2.8.6-4.6-7.6-6.4 1.5z" fill="#e8590c"/></svg>';
@@ -1469,7 +1481,7 @@ function renderInicio() {
 function renderProximo() {
   var h = hoy0(), mejor = null;
   reservas.forEach(function(r) {
-    if (r.estado === 'Tomado' || r.estado === 'Perdido') return;
+    if (r.estado === 'Tomado' || r.estado === 'Perdido' || r.estado === 'Devuelto') return;
     [['ida', r.fechaIda], ['vuelta', r.fechaVuelta]].forEach(function(t) {
       var d = dmy(t[1]);
       if (d && d >= h && (!mejor || d < mejor.d)) mejor = { r: r, d: d, tramo: t[0] };
@@ -1485,14 +1497,14 @@ function renderProximo() {
 }
 
 function renderEstados() {
-  var orden = ['Pendiente', 'Abierto', 'Tomado', 'Perdido'];
+  var orden = ['Pendiente', 'Abierto', 'Tomado', 'Perdido', 'Devuelto'];
   var c = {}; reservas.forEach(function(r) { c[r.estado] = (c[r.estado] || 0) + 1; });
   var total = reservas.length || 1;
   document.getElementById('mv-total').textContent = reservas.length + ' en total';
   document.getElementById('mv-barra').innerHTML = orden.filter(function(e) { return c[e]; }).map(function(e) {
     return '<i style="width:' + (c[e] / total * 100) + '%;background:' + MV_COLOR[e] + '" title="' + e + '"></i>';
   }).join('');
-  var nombres = { Pendiente: 'Pendientes', Abierto: 'Abiertos', Tomado: 'Volados', Perdido: 'No los tomé' };
+  var nombres = { Pendiente: 'Pendientes', Abierto: 'Abiertos', Tomado: 'Volados', Perdido: 'No los tomé', Devuelto: 'Devueltos' };
   document.getElementById('mv-ley').innerHTML = orden.map(function(e) {
     return '<button onclick="filtrarEstado(\'' + e + '\')"><b>' + (c[e] || 0) + '</b><span><i style="background:' + MV_COLOR[e] + '"></i>' + nombres[e] + '</span></button>';
   }).join('');
@@ -1538,10 +1550,16 @@ function renderTabla() {
 
   var cont = document.getElementById('tabla-container');
   if (!lista.length) { cont.innerHTML = '<p class="mv-vacio">No hay reservas con ese filtro.</p>'; document.getElementById('mv-vermas').hidden = true; return; }
-  cont.innerHTML = lista.slice(0, mvCuantos).map(function(r) {
+  var resumen = '';
+  if (mvFiltro === 'Devuelto') {
+    var tot = 0, vig = 0, h0 = hoy0();
+    lista.forEach(function(r) { var d = devInfo(r); if (d && d.tipo === 'Gift Card' && d.monto && (!d.moneda || d.moneda === 'ARS') && (!d.vence || dmy(d.vence) >= h0)) { tot += d.monto; vig++; } });
+    if (tot) resumen = '<div class="mv-dev-res">🎁 Gift Cards vigentes: <b>$ ' + tot.toLocaleString('es-AR', { maximumFractionDigits: 0 }) + '</b> en ' + vig + ' · tocá una para ver el código</div>';
+  }
+  cont.innerHTML = resumen + lista.slice(0, mvCuantos).map(function(r) {
     var ab = mvAbierta === r.codigo;
     return '<div class="mv-res' + (ab ? ' abierta' : '') + '" data-c="' + esc(r.codigo) + '" role="button" tabindex="0" aria-expanded="' + ab + '">' +
-      '<div class="mv-who"><span class="mv-cod">' + esc(r.codigo) + '</span><small>' + esc(personas(r.titular)) + '</small></div>' +
+      '<div class="mv-who"><span class="mv-cod">' + esc(r.codigo) + '</span><small>' + esc(personas(r.titular)) + '</small>' + (devInfo(r) && devInfo(r).monto ? '<small class="mv-devm">↩ ' + esc(devInfo(r).montoTxt) + '</small>' : '') + '</div>' +
       legHtml(r, 'ida') + legHtml(r, 'vuelta') +
       '<span class="mv-est ' + claseEst(r.estado) + '">' + esc(sello(r.estado)) + '</span></div>' +
       (ab ? detalleHtml(r) : '');
@@ -1556,16 +1574,42 @@ function renderTabla() {
   });
 }
 
+// Devolución (columna V): «Gift Card · 176873 ARS · 27/11/2026 · GC 1548…»
+function devInfo(r) {
+  if (!r.devolucion) return null;
+  var p = r.devolucion.split(' · '), d = { tipo: p[0], monto: '', moneda: '', fecha: '', gc: '' };
+  p.slice(1).forEach(function(x) {
+    if (/^GC /.test(x)) d.gc = x.slice(3);
+    else if (/^\d{2}\/\d{2}\/\d{4}$/.test(x)) d.fecha = x;
+    else { var m = x.match(/^([\d.,]+)\s*([A-Z]{3})?$/); if (m) { d.monto = parseFloat(m[1].replace(/,/g, '')); d.moneda = m[2] || ''; } }
+  });
+  d.montoTxt = d.monto ? (d.moneda === 'ARS' || !d.moneda ? '$ ' : d.moneda + ' ') + d.monto.toLocaleString('es-AR', { maximumFractionDigits: 0 }) : '';
+  if (d.fecha) { var f = d.fecha.split('/'); d.vence = f[0] + '/' + f[1] + '/' + (+f[2] + 1); }
+  return d;
+}
+function devHtml(r) {
+  var d = devInfo(r);
+  if (!d) return '';
+  var titulo = d.tipo === 'Solicitada' ? 'Devolución pedida' : d.tipo === 'Gift Card' ? 'Devuelto en Gift Card' : 'Devuelto en dinero';
+  var gc = d.gc ? '<div class="mv-dev-gc"><span>Código Gift Card</span><b>' + esc(d.gc) + '</b><button class="mv-btn" onclick="event.stopPropagation();copiarTexto(\'' + esc(d.gc) + '\', this)">Copiar</button></div>' : '';
+  return '<div class="mv-dev"><div class="mv-dev-top"><b>↩ ' + titulo + '</b>' + (d.montoTxt ? '<em>' + esc(d.montoTxt) + '</em>' : '') + '</div>' +
+    '<small>' + (d.fecha ? 'El ' + esc(d.fecha) : '') + (d.tipo === 'Gift Card' && d.vence ? ' · vence el ' + esc(d.vence) : '') + (d.tipo === 'Solicitada' ? ' · falta confirmarla en el mail de JetSMART' : '') + '</small>' + gc + '</div>';
+}
+function copiarTexto(t, btn) {
+  var listo = function() { var o = btn.textContent; btn.textContent = '✓ Copiado'; setTimeout(function() { btn.textContent = o; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(listo, function() { prompt('Copiá:', t); }); else prompt('Copiá:', t);
+}
+
 function detalleHtml(r) {
   var c = esc(r.codigo);
   var rep = (r.reprog === 'Si' || r.reprog === 'Sí') ? 'Si' : 'No';
   var botones = r.estado === 'Abierto'
     ? '<a class="mv-btn pri" href="' + urlReserva(r.codigo) + '" target="_blank" rel="noopener">Reprogramar o pedir devolución</a><button class="mv-btn" onclick="cambiarEstado(\'' + c + '\',\'Tomado\')">Ya lo usé</button>'
     : '<a class="mv-btn pri" href="' + urlReserva(r.codigo) + '" target="_blank" rel="noopener">Administrar en JetSMART</a>';
-  return '<div class="mv-det">' + paseHtml(r) + '<div class="mv-acc">' + botones +
+  return '<div class="mv-det">' + devHtml(r) + paseHtml(r) + '<div class="mv-acc">' + botones +
     '<button class="mv-btn" onclick="copiarItinerario(\'' + c + '\', this)">Copiar itinerario</button>' +
     '<label class="mv-lbl" style="display:flex;gap:6px;align-items:center">Estado <select onchange="cambiarEstado(\'' + c + '\', this.value)">' +
-      ['Pendiente', 'Abierto', 'Tomado', 'Perdido'].map(function(e) { return '<option value="' + e + '"' + (r.estado === e ? ' selected' : '') + '>' + sello(e) + '</option>'; }).join('') +
+      ['Pendiente', 'Abierto', 'Tomado', 'Perdido', 'Devuelto'].map(function(e) { return '<option value="' + e + '"' + (r.estado === e ? ' selected' : '') + '>' + sello(e) + '</option>'; }).join('') +
     '</select></label>' +
     '<button class="mv-btn" onclick="toggleRepro(\'' + c + '\')">Reprogramado: ' + (rep === 'Si' ? 'Sí' : 'No') + '</button>' +
     '</div></div>';
@@ -1644,6 +1688,7 @@ function cargarNovedades() {
     el.innerHTML = lista.slice(0, 4).map(function(n) {
       var abrio = n.estadoAhora === 'Abierto' && n.estadoAntes !== 'Abierto';
       var filas = (n.eventos || []).slice(-3).map(function(e) {
+        if (e.tipo === 'devolucion') return '<span>↩</span><em style="grid-column:2 / -1">' + esc(e.detalle) + '</em>';
         return '<span>' + esc(e.tramo) + '</span><s>' + esc(e.antes) + '</s><em>' + esc(e.ahora) + ' · ' + esc(fmtMin(e.minutos)) + '</em>';
       }).join('');
       return '<div class="mv-rev"><div class="t"><span>' + esc(n.codigo) + ' · ' + esc(personas(n.titular)) + '</span>' + (abrio ? '<span class="mv-sello e-Abierto">↺ Quedó abierto</span>' : '') + '</div>' +
@@ -1668,7 +1713,8 @@ function revisarGmail() {
   paso('Buscando reservas nuevas…');
   apiFetch('/api/importar-gmail', { method: 'POST' })
     .then(function(r) { res.nuevas = r.added || 0; paso('Buscando cambios…'); return apiFetch('/api/verificar-cambios-vuelos', { method: 'POST' }); })
-    .then(function(r) { res.cambios = r; paso('Revisando horarios…'); return apiFetch('/api/verificar-horarios', { method: 'POST' }); })
+    .then(function(r) { res.cambios = r; paso('Buscando devoluciones…'); return apiFetch('/api/verificar-devoluciones', { method: 'POST' }); })
+    .then(function(r) { res.devs = ((r && r.reservas) || []).filter(function(x) { return x.estadoAhora === 'Devuelto' && x.estadoAntes !== 'Devuelto'; }).map(function(x) { return x.codigo; }); paso('Revisando horarios…'); return apiFetch('/api/verificar-horarios', { method: 'POST' }); })
     .then(function(h) {
       cambiosHorario = {};
       (h || []).forEach(function(c) { cambiosHorario[c.codigo + '|' + c.leg] = c; });
@@ -1678,6 +1724,7 @@ function revisarGmail() {
       var partes = [];
       if (res.nuevas) partes.push('📥 ' + res.nuevas + (res.nuevas === 1 ? ' reserva nueva' : ' reservas nuevas'));
       if (abiertas.length) partes.push('🔓 Quedaron abiertas: ' + abiertas.join(', '));
+      if (res.devs && res.devs.length) partes.push('↩ Devoluciones registradas: ' + res.devs.join(', '));
       var otras = reservasCambio.filter(function(r) { return r.eventos.length && abiertas.indexOf(r.codigo) < 0; }).length;
       if (otras) partes.push('✏️ ' + otras + ' con horarios actualizados');
       mostrarMsg('msg-revisar', partes.length ? partes.join(' · ') : '✅ Todo al día: sin reservas nuevas ni cambios.', abiertas.length ? 'error' : partes.length ? 'info' : 'ok');

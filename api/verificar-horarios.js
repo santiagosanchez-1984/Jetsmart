@@ -28,7 +28,7 @@ module.exports = async function(req, res) {
     const aChequear = [];
     filas.forEach(f => {
       const est = (f[1] || '').trim();
-      if (est === 'Tomado' || est === 'Abierto' || est === 'Perdido') return;
+      if (est === 'Tomado' || est === 'Abierto' || est === 'Perdido' || est === 'Devuelto') return;
       const fechaIda    = dmyAiso(f[6]);
       const fechaVuelta = dmyAiso(f[12]);
       if (fechaIda && fechaIda >= hoy && f[7]) {
