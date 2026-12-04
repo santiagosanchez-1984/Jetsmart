@@ -73,7 +73,11 @@ module.exports = async function(req, res) {
     const filasAbrir = Object.keys(abrir);
     if (filasAbrir.length) {
       await sheets.spreadsheets.values.batchUpdate({ spreadsheetId: SHEET_ID, requestBody: { valueInputOption: 'RAW',
-        data: filasAbrir.map(fl => ({ range: `${SHEET_VUELOS}!B${fl}`, values: [['Abierto']] })) } });
+        data: filasAbrir.map(fl => ({ range: `${SHEET_VUELOS}!B${fl}`, values: [['Abierto']] })).concat(filasAbrir.map(fl => {
+          const txt = cambios.filter(c => c.estado === 'Abierto' && filaDe[c.codigo] === Number(fl))
+            .map(c => (c.leg === 'IDA' ? 'Ida' : 'Vuelta') + ' ' + c.fecha.slice(0, 5) + ': ' + c.horaAntes + '→' + c.horaAhora + ' (' + (c.diff > 0 ? '+' : '') + c.diff + ')').join(' | ');
+          return { range: `${SHEET_VUELOS}!W${fl}`, values: [[txt]] };
+        })) } });
     }
 
     res.json(cambios);

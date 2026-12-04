@@ -738,6 +738,15 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
 .mv-dev-gc b { font: 700 15px ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #24344d; word-break: break-all; }
 .mv-dev-gc .mv-btn { padding: 5px 10px; font-size: 12.5px; }
 .mv-rev-card { border: 2px solid #f2b01e; }
+.mv-ne-card { border: 2px solid #7048e8; }
+.mv-ne-card[hidden] { display: none; }
+.mv-ne-intro { font-size: 13px; color: #5a6779; margin: -6px 0 10px; }
+.mv-ne { border: 1px solid #e1e7f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.mv-ne-t { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 700; color: #0f1b2d; }
+.mv-ne-t small { color: #5a6779; font-weight: 600; }
+.mv-ne-m { font-size: 13px; color: #4c2fc4; margin: 4px 0 2px; }
+.mv-ne-de { font-size: 12px; color: #8a96a8; }
+.mv-ne .mv-acc { margin-top: 10px; }
 .mv-rev-dev { color: #4c2fc4; font-weight: 700; margin: 6px 0 2px; }
 .mv-rev-card[hidden] { display: none; }
 .mv-btn-hor { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; font: 800 13.5px 'Red Hat Text', sans-serif; background: #e8590c !important; color: #fff !important; border: 0 !important; border-radius: 10px; box-shadow: 0 2px 8px rgba(232,89,12,.3); }
@@ -816,6 +825,12 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
       </div>
     </div>
 
+    <section class="mv-card mv-ne-card" id="mv-ne-card" hidden>
+      <h2>📭 Mails que no entendí <small id="mv-ne-cant"></small></h2>
+      <p class="mv-ne-intro">Son mails de JetSMART que la app todavía no sabe leer. Elegí qué hacer con cada uno.</p>
+      <div id="mv-ne"></div>
+    </section>
+
     <section class="mv-card mv-rev-card" id="mv-rev-card" hidden>
       <h2>Para revisar <small id="mv-rev-cant"></small></h2>
       <div id="mv-revisar"></div>
@@ -828,7 +843,7 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
         <button class="mv-chip" data-f="Pendiente">Pendientes</button>
         <button class="mv-chip" data-f="Abierto">Abiertos</button>
         <button class="mv-chip" data-f="Tomado">Volados</button>
-        <button class="mv-chip" data-f="Perdido">No los tomé</button>
+        <button class="mv-chip" data-f="Perdido" title="No lo tomaste y no se abrió: se perdió">Perdidos</button>
         <button class="mv-chip" data-f="Devuelto">Devueltos</button>
         <input id="mv-buscar" type="search" placeholder="Código, persona, ciudad o vuelo" aria-label="Buscar reserva">
         <select id="mv-titular" aria-label="Persona"><option value="">Todas las personas</option></select>
@@ -1482,7 +1497,7 @@ function dmy(f) { var p = String(f || '').split('/'); return p.length === 3 ? ne
 function hoy0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
 function fCorta(f) { var x = dmy(f); if (!x) return f || ''; return x.getDate() + ' ' + MV_MES[x.getMonth()] + (x.getFullYear() !== new Date().getFullYear() ? ' ' + String(x.getFullYear()).slice(2) : ''); }
 function fLarga(f) { var x = dmy(f); return x ? MV_DIA[x.getDay()] + ' ' + x.getDate() + ' ' + MV_MES[x.getMonth()] : (f || ''); }
-var MV_SELLO = { Tomado: '✓ Volado', Abierto: '↺ Abierto', Pendiente: '⏳ Pendiente', Perdido: '✗ No lo tomé', Devuelto: '↩ Devuelto' };
+var MV_SELLO = { Tomado: '✓ Volado', Abierto: '↺ Abierto', Pendiente: '⏳ Pendiente', Perdido: '✗ Perdido', Devuelto: '↩ Devuelto' };
 var MV_COLOR = { Pendiente: '#2f6fdb', Abierto: '#f2b01e', Tomado: '#1f9d55', Perdido: '#e03131', Devuelto: '#7048e8' };
 function claseEst(e) { return MV_SELLO[e] ? 'e-' + e : 'e-Otro'; }
 function sello(e) { return MV_SELLO[e] || e || 'Sin estado'; }
@@ -1495,8 +1510,14 @@ function urlReserva(c) { return 'https://booking.jetsmart.com/Booking/Retrieve?r
 function cambioDe(r, t) {
   var c = cambiosHorario[r.codigo + '|' + (t === 'ida' ? 'IDA' : 'VUELTA')];
   if (c) return { antes: c.horaAntes, ahora: c.horaAhora, min: c.diff };
-  var g = (mvCambios[r.codigo] || {})[t === 'ida' ? 'Ida' : 'Vuelta'];
+  var tramo = t === 'ida' ? 'Ida' : 'Vuelta';
+  var w = (r.cambio || '').split(' | ').filter(function(x) { return x.indexOf(tramo + ' ') === 0; })[0];
+  var mw = w && w.match(/(\d{1,2}:\d{2})→(\d{1,2}:\d{2})\s*\(([+-]?\d+)\)/);
+  if (mw) return { antes: mw[1], ahora: mw[2], min: +mw[3] };
+  var g = (mvCambios[r.codigo] || {})[tramo];
   if (!g) return null;
+  var f = t === 'ida' ? r.fechaIda : r.fechaVuelta;
+  if (String(g.ahora || '').slice(0, 5) !== String(f || '').slice(0, 5)) return null; // cambio de otra fecha: no corresponde
   var hora = function(x) { return (String(x || '').match(/(\d{1,2}:\d{2})\s*$/) || [])[1] || ''; };
   var a = hora(g.antes), b = hora(g.ahora);
   return a && b && a !== b ? { antes: a, ahora: b, min: g.minutos } : null;
@@ -1616,7 +1637,7 @@ function renderEstados() {
   document.getElementById('mv-barra').innerHTML = orden.filter(function(e) { return c[e]; }).map(function(e) {
     return '<i style="width:' + (c[e] / total * 100) + '%;background:' + MV_COLOR[e] + '" title="' + e + '"></i>';
   }).join('');
-  var nombres = { Pendiente: 'Pendientes', Abierto: 'Abiertos', Tomado: 'Volados', Perdido: 'No los tomé', Devuelto: 'Devueltos' };
+  var nombres = { Pendiente: 'Pendientes', Abierto: 'Abiertos', Tomado: 'Volados', Perdido: 'Perdidos', Devuelto: 'Devueltos' };
   document.getElementById('mv-ley').innerHTML = orden.map(function(e) {
     return '<button onclick="filtrarEstado(\'' + e + '\')"><b>' + (c[e] || 0) + '</b><span><i style="background:' + MV_COLOR[e] + '"></i>' + nombres[e] + '</span></button>';
   }).join('');
@@ -1722,7 +1743,7 @@ function detalleHtml(r) {
     '<button class="mv-btn mv-btn-hor" onclick="event.stopPropagation();revisarUna(\'' + c + '\', this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Revisar horario</span></button>' +
     '<button class="mv-btn" onclick="copiarItinerario(\'' + c + '\', this)">Copiar itinerario</button>' +
     '<label class="mv-lbl" style="display:flex;gap:6px;align-items:center">Estado <select onchange="cambiarEstado(\'' + c + '\', this.value)">' +
-      ['Pendiente', 'Abierto', 'Tomado', 'Perdido', 'Devuelto'].map(function(e) { return '<option value="' + e + '"' + (r.estado === e ? ' selected' : '') + '>' + sello(e) + '</option>'; }).join('') +
+      ['Pendiente', 'Abierto', 'Tomado', 'Perdido', 'Devuelto'].map(function(e) { return '<option value="' + e + '"' + (r.estado === e ? ' selected' : '') + '>' + sello(e) + (e === 'Perdido' ? ' (no lo tomé y no se abrió)' : e === 'Abierto' ? ' (JetSMART lo cambió)' : '') + '</option>'; }).join('') +
     '</select></label>' +
     '<button class="mv-btn" onclick="toggleRepro(\'' + c + '\')">Reprogramado: ' + (rep === 'Si' ? 'Sí' : 'No') + '</button>' +
     '</div></div>';
@@ -1793,6 +1814,34 @@ function fmtMin(m) {
   var a = Math.abs(m), t = a >= 1440 ? Math.round(a / 1440) + ' días' : a >= 60 ? Math.floor(a / 60) + ' h' + (a % 60 ? ' ' + (a % 60) : '') : a + ' min';
   return (m < 0 ? '−' : '+') + t;
 }
+// ── Mails que no entendí: cada uno con opciones de qué hacer ──
+function cargarNoEntendidos() {
+  return apiFetch('/api/mails-no-entendidos').then(function(lista) {
+    var card = document.getElementById('mv-ne-card');
+    card.hidden = !lista.length;
+    document.getElementById('mv-ne-cant').textContent = lista.length ? lista.length + (lista.length === 1 ? ' mail' : ' mails') : '';
+    document.getElementById('mv-ne').innerHTML = lista.slice(0, 5).map(function(n) {
+      var tiene = n.codigo && buscarReserva(n.codigo);
+      var f = new Date(n.fecha);
+      var fecha = isNaN(f) ? '' : String(f.getDate()).padStart(2, '0') + '/' + String(f.getMonth() + 1).padStart(2, '0') + '/' + f.getFullYear();
+      return '<div class="mv-ne"><div class="mv-ne-t"><span>' + esc(n.asunto || '(sin asunto)') + '</span><small>' + esc(fecha) + (n.codigo ? ' · ' + esc(n.codigo) : '') + '</small></div>' +
+        '<div class="mv-ne-m">' + esc(n.motivo) + '</div><div class="mv-ne-de">De: ' + esc(String(n.de || '').replace(/.*</, '').replace('>', '')) + '</div>' +
+        '<div class="mv-acc">' +
+          '<a class="mv-btn pri" href="https://mail.google.com/mail/u/0/#all/' + encodeURIComponent(n.id) + '" target="_blank" rel="noopener">Abrir en Gmail</a>' +
+          (tiene ? '<button class="mv-btn" onclick="abrirReserva(\'' + esc(n.codigo) + '\')">Ver reserva ' + esc(n.codigo) + '</button>' : '') +
+          (tiene ? '<button class="mv-btn mv-btn-hor" onclick="revisarUna(\'' + esc(n.codigo) + '\', this)"><span>Revisar horario</span></button>' : '') +
+          '<button class="mv-btn" onclick="marcarNoEntendido(' + Number(n.fila) + ', \'visto\', this)">Ya lo revisé</button>' +
+          '<button class="mv-btn" onclick="marcarNoEntendido(' + Number(n.fila) + ', \'ignorar\', this)" title="La app aprende: los mails con este mismo asunto no se muestran más">No importa, no mostrar más como este</button>' +
+        '</div></div>';
+    }).join('') + (lista.length > 5 ? '<p class="mv-lbl" style="text-align:center">y ' + (lista.length - 5) + ' más</p>' : '');
+  }).catch(function() { document.getElementById('mv-ne-card').hidden = true; });
+}
+function marcarNoEntendido(fila, accion, btn) {
+  btn.disabled = true;
+  apiFetch('/api/mails-no-entendidos', { method: 'POST', body: { fila: fila, accion: accion } }).then(cargarNoEntendidos)
+    .catch(function(err) { btn.disabled = false; mostrarMsg('msg-revisar', '❌ ' + err.message, 'error'); });
+}
+
 function cargarCambios() {
   return apiFetch('/api/novedades?todas=1').then(function(lista) {
     mvCambios = {};
@@ -1808,6 +1857,7 @@ function cargarCambios() {
 }
 function cargarNovedades() {
   cargarCambios();
+  cargarNoEntendidos();
   apiFetch('/api/novedades').then(function(lista) {
     document.getElementById('mv-rev-cant').textContent = lista.length ? lista.length + (lista.length === 1 ? ' cambio de JetSMART' : ' cambios de JetSMART') : '';
     var el = document.getElementById('mv-revisar');
@@ -1842,6 +1892,7 @@ function mostrarResumen(res, h, textoOk) {
   if (res.nuevas) partes.push('📥 ' + res.nuevas + (res.nuevas === 1 ? ' reserva nueva' : ' reservas nuevas'));
   if (abiertas.length) partes.push('🔓 Quedaron abiertas: ' + abiertas.join(', '));
   if (res.devs && res.devs.length) partes.push('↩ Devoluciones registradas: ' + res.devs.join(', '));
+  if (res.noEnt) partes.push('📭 ' + res.noEnt + (res.noEnt === 1 ? ' mail que no entendí' : ' mails que no entendí') + ' (mirá arriba)');
   var otras = reservasCambio.filter(function(r) { return r.eventos.length && abiertas.indexOf(r.codigo) < 0; }).length;
   var horas = (h || []).filter(function(c) { return c.estado !== 'Abierto'; }).length;
   if (otras || horas) partes.push('✏️ ' + (otras + horas) + ' con horarios cambiados');
@@ -1893,7 +1944,8 @@ function revisarGmail() {
   apiFetch('/api/importar-gmail', { method: 'POST' })
     .then(function(r) { res.nuevas = r.added || 0; paso('Buscando cambios…'); return apiFetch('/api/verificar-cambios-vuelos', { method: 'POST' }); })
     .then(function(r) { res.cambios = r; paso('Buscando devoluciones…'); return apiFetch('/api/verificar-devoluciones', { method: 'POST' }); })
-    .then(function(r) { res.devs = ((r && r.reservas) || []).filter(function(x) { return x.estadoAhora === 'Devuelto' && x.estadoAntes !== 'Devuelto'; }).map(function(x) { return x.codigo; }); paso('Revisando horarios…'); return apiFetch('/api/verificar-horarios', { method: 'POST' }); })
+    .then(function(r) { res.devs = ((r && r.reservas) || []).filter(function(x) { return x.estadoAhora === 'Devuelto' && x.estadoAntes !== 'Devuelto'; }).map(function(x) { return x.codigo; }); paso('Revisando mails raros…'); return apiFetch('/api/mails-no-entendidos', { method: 'POST', body: { escanear: true } }).catch(function() { return {}; }); })
+    .then(function(r) { res.noEnt = (r && r.nuevos) || 0; paso('Revisando horarios…'); return apiFetch('/api/verificar-horarios', { method: 'POST' }); })
     .then(function(h) {
       cambiosHorario = {};
       (h || []).forEach(function(c) { cambiosHorario[c.codigo + '|' + c.leg] = c; });

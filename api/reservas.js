@@ -13,7 +13,7 @@ module.exports = async function(req, res) {
     const sheets = getSheetsClient();
     const resp = await sheets.spreadsheets.values.get({
       spreadsheetId: SHEET_ID,
-      range: `${SHEET_VUELOS}!A2:V500`,
+      range: `${SHEET_VUELOS}!A2:W500`,
     });
 
     const data = resp.data.values || [];
@@ -41,6 +41,7 @@ module.exports = async function(req, res) {
         llegadaVuelta: (r[17] || '').trim(),
         escalas:       (r[18] || '').trim(),
         devolucion:    (r[21] || '').trim(),
+        cambio:        (r[22] || '').trim(),
       });
     }
     res.json(result);

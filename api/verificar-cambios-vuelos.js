@@ -5,7 +5,7 @@ const cors = require('../lib/cors');
 const { isAuthenticated } = require('../lib/auth');
 const { getSheetsClient, SHEET_ID, getSheetGid } = require('../lib/sheets');
 const { getGmailClient, mapConcurrencia, responderError, extraerHtml } = require('../lib/gmail');
-const { aplicarMails, norm } = require('../lib/reglaAbierto');
+const { aplicarMails, norm, textoCambio } = require('../lib/reglaAbierto');
 const { agregarNovedades } = require('../lib/novedades');
 
 const SHEET_VUELOS = 'Vuelos JetSMART';
@@ -91,8 +91,10 @@ module.exports = async function(req, res) {
           data.push({ range: `${SHEET_VUELOS}!${String.fromCharCode(65 + col)}${fila}`, values: [[r.row[col] || '']] });
         }
       }
+      const cambio = r.row[1] === 'Abierto' ? textoCambio(r.eventos) : '';
+      if (cambio || (row[1] === 'Abierto' && r.row[1] !== 'Abierto')) data.push({ range: `${SHEET_VUELOS}!W${fila}`, values: [[cambio]] });
       if (r.eventos.length || r.row[1] !== row[1]) {
-        resultado.push({ codigo, titular: row[3] || '', estadoAntes: row[1] || '', estadoAhora: r.row[1] || '', abre: r.abre, eventos: r.eventos });
+        resultado.push({ codigo, titular: row[3] || '', estadoAntes: row[1] || '', estadoAhora: r.row[1] || '', abre: r.abre, eventos: r.eventos, cambio });
       }
     });
 
