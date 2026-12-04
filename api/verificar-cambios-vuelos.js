@@ -6,6 +6,7 @@ const { isAuthenticated } = require('../lib/auth');
 const { getSheetsClient, SHEET_ID, getSheetGid } = require('../lib/sheets');
 const { getGmailClient, mapConcurrencia, responderError, extraerHtml } = require('../lib/gmail');
 const { aplicarMails, norm } = require('../lib/reglaAbierto');
+const { agregarNovedades } = require('../lib/novedades');
 
 const SHEET_VUELOS = 'Vuelos JetSMART';
 const HOJA_PROCESADOS = 'MailsProcesados';
@@ -95,6 +96,10 @@ module.exports = async function(req, res) {
       // RAW: los valores ya vienen como deben guardarse (dd/mm/yyyy, HH:MM).
       if (data.length) await sheets.spreadsheets.values.batchUpdate({ spreadsheetId: SHEET_ID, requestBody: { valueInputOption: 'RAW', data } });
       await guardarProcesados(sheets, [...new Set(idsNuevos)]);
+      // «Para revisar»: solo los cambios de JetSMART (no tus propias reprogramaciones).
+      await agregarNovedades(sheets, resultado
+        .map((r) => ({ ...r, eventos: r.eventos.filter((e) => /JetSMART/.test(e.fuente)) }))
+        .filter((r) => r.eventos.length || (r.estadoAhora === 'Abierto' && r.estadoAntes !== 'Abierto')));
     }
     res.json({ simulado: simular, mailsLeidos: idsNuevos.length, celdas: simular ? data.map((d) => d.range.split('!')[1] + '=' + d.values[0][0]) : data.length, reservas: resultado });
   } catch (e) {

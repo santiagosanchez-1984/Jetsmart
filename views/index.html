@@ -6,55 +6,41 @@
 <title>🛫 Mis Vuelos</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%AB%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800;900&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background: #f0f4f8;
-  color: #1a1a2e;
+  font-family: 'Red Hat Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f4f7fb;
+  color: #0f1b2d;
   min-height: 100vh;
 }
 
-/* ── Header ── */
-header {
-  background: linear-gradient(135deg, #0A3560, #1a5a9a);
-  color: #fff;
-  padding: 20px 24px 16px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-}
-header .logo { font-size: 28px; }
-header h1   { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
-header p    { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+/* ── Encabezado (rediseño 04/12/2026) ── */
+header { background: linear-gradient(120deg, #0b2e59, #123f78); color: #fff; }
+.mv-wrap { max-width: 1240px; margin: 0 auto; padding: 0 max(4vw, 16px); }
+.mv-top { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+.mv-marca { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.mv-marca h1 { font: 900 22px 'Red Hat Display', sans-serif; letter-spacing: -.02em; }
+.mv-marca p { font-size: 13px; color: #b9cbe6; }
+.mv-revisar { background: #e8590c; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font: 700 14px 'Red Hat Text', sans-serif; cursor: pointer; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.mv-revisar:hover:not(:disabled) { filter: brightness(1.08); }
+.mv-revisar:disabled { opacity: .7; cursor: wait; }
+.mv-revisar svg.gira { animation: mvgira 1s linear infinite; }
+@keyframes mvgira { to { transform: rotate(360deg); } }
+.mv-salir { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); color: #fff; padding: 8px 12px; border-radius: 9px; font: 600 12.5px 'Red Hat Text', sans-serif; cursor: pointer; white-space: nowrap; }
 
-/* ── Tabs ── */
-nav {
-  background: #0A3560;
-  display: flex;
-  overflow-x: auto;
-  padding: 0 12px;
-  gap: 2px;
-}
-nav button {
-  background: none;
-  border: none;
-  color: rgba(255,255,255,0.65);
-  padding: 13px 20px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  border-bottom: 3px solid transparent;
-  white-space: nowrap;
-  transition: all .18s;
-}
-nav button:hover  { color: #fff; }
-nav button.active { color: #fff; border-bottom-color: #4fa3e8; }
+nav { display: flex; overflow-x: auto; gap: 4px; scrollbar-width: none; }
+nav button { flex: none; background: none; border: none; color: #c9d8ee; padding: 10px 14px; font: 600 14.5px 'Red Hat Text', sans-serif; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+nav button:hover { color: #fff; }
+nav button.active { color: #fff; border-bottom-color: #e8590c; }
+nav button b { background: #e8590c; color: #fff; border-radius: 999px; font-size: 11.5px; padding: 1px 7px; margin-left: 5px; }
+@media (max-width: 560px) { .mv-marca p { display: none; } .mv-revisar { padding: 9px 12px; } .mv-salir { display: none; } }
 
 /* ── Main layout ── */
-main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+main { max-width: 1240px; margin: 0 auto; padding: 22px max(4vw, 16px) 40px; }
 
 .tab-content { display: none; }
 .tab-content.active { display: block; }
@@ -165,9 +151,9 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
   border: none;
   transition: all .18s;
 }
-.btn-primary { background: #0A3560; color: #fff; }
+.btn-primary { background: #0b2e59; color: #fff; }
 .btn-primary:hover:not(:disabled) { background: #1a5a9a; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(10,53,96,.3); }
-.btn-orange  { background: #E65100; color: #fff; }
+.btn-orange  { background: #e8590c; color: #fff; }
 .btn-orange:hover:not(:disabled)  { background: #F4511E; transform: translateY(-1px); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; }
 
@@ -580,27 +566,123 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
   .al-kpis { grid-template-columns:repeat(3, 1fr); }
   .al-dos { grid-template-columns:1fr; }
 }
+
+/* ══ Rediseño: Inicio, tarjeta de embarque, reservas ══ */
+.mv-g1 { display: grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: 18px; align-items: start; margin-bottom: 18px; }
+@media (max-width: 900px) { .mv-g1 { grid-template-columns: minmax(0,1fr); } }
+.mv-col { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.mv-card { background: #fff; border: 1px solid #e1e7f0; border-radius: 16px; padding: 18px; min-width: 0; }
+.mv-card h2 { font: 700 18px 'Red Hat Display', sans-serif; letter-spacing: -.02em; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; color: #0f1b2d; }
+.mv-card h2 small { font: 600 13px 'Red Hat Text', sans-serif; color: #5a6779; }
+.mv-card h2 a, .mv-link { font: 700 13px 'Red Hat Text', sans-serif; color: #e8590c; text-decoration: none; cursor: pointer; background: none; border: 0; }
+.mv-lbl { font-size: 12.5px; color: #5a6779; font-weight: 600; }
+.mv-vacio { color: #5a6779; font-size: 14px; text-align: center; padding: 18px 8px; }
+
+.mv-pase { display: grid; grid-template-columns: minmax(0,1fr) 172px; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid #e1e7f0; }
+.mv-pase .mv-main { padding: 18px 22px 20px; min-width: 0; }
+.mv-cab { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+.mv-cuenta { background: #fff1e8; color: #e8590c; font: 800 14px 'Red Hat Display', sans-serif; border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+.mv-ruta { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: end; gap: 14px; margin: 16px 0 14px; }
+.mv-iata { font: 900 clamp(40px, 6vw, 72px)/.9 'Red Hat Display', sans-serif; letter-spacing: -.03em; color: #0f1b2d; }
+.mv-ciudad { font-size: 14px; color: #5a6779; margin-top: 6px; }
+.mv-hora { font: 800 22px 'Red Hat Display', sans-serif; margin-top: 2px; }
+.mv-vuelo { position: relative; height: 60px; }
+.mv-vuelo svg.arco { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mv-vuelo::before, .mv-vuelo::after { content: ""; position: absolute; bottom: 10px; width: 9px; height: 9px; border-radius: 50%; }
+.mv-vuelo::before { left: 2px; background: #123f78; } .mv-vuelo::after { right: 2px; background: #e8590c; }
+.mv-vuelo .avion { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); }
+.mv-dat { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.5fr); gap: 10px; border-top: 1px dashed #e1e7f0; padding-top: 12px; }
+.mv-dat b { display: block; font: 700 15px 'Red Hat Display', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mv-talon { background: #0b2e59; color: #fff; padding: 18px 16px; display: flex; flex-direction: column; gap: 6px; border-left: 2px dashed rgba(255,255,255,.35); min-width: 0; }
+.mv-talon .mv-lbl { color: #9fb7da; }
+.mv-talon .t { font: 900 23px 'Red Hat Display', sans-serif; white-space: nowrap; }
+.mv-talon .h { font: 700 16px 'Red Hat Display', sans-serif; }
+.mv-talon .mv-sello { margin-top: auto; align-self: flex-start; }
+.mv-sello, .mv-est { border-radius: 999px; padding: 5px 12px; font: 800 13px 'Red Hat Display', sans-serif; white-space: nowrap; display: inline-block; }
+.e-Tomado { background: #1f9d55; color: #fff; } .e-Abierto { background: #f2b01e; color: #3a2600; } .e-Pendiente { background: #2f6fdb; color: #fff; } .e-Perdido { background: #e03131; color: #fff; } .e-Otro { background: #5a6779; color: #fff; }
+@media (max-width: 560px) {
+  .mv-pase { grid-template-columns: minmax(0,1fr); }
+  .mv-talon { border-left: 0; border-top: 2px dashed rgba(255,255,255,.35); flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+  .mv-talon .mv-sello { margin: 0 0 0 auto; }
+  .mv-dat { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .mv-vu { display: none; }
+}
+
+.mv-rev { border: 1px solid #e1e7f0; border-left: 4px solid #e8590c; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.mv-rev .t { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 700; }
+.mv-cmp { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(0,1fr); gap: 3px 10px; font-size: 13.5px; margin: 8px 0 10px; }
+.mv-cmp .h { font-size: 12px; color: #5a6779; font-weight: 700; }
+.mv-cmp s { color: #5a6779; }
+.mv-cmp em { font-style: normal; font-weight: 700; color: #e8590c; }
+.mv-acc { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.mv-btn { font: 600 13px 'Red Hat Text', sans-serif; border: 1px solid #e1e7f0; background: #fff; color: #0f1b2d; border-radius: 9px; padding: 7px 11px; cursor: pointer; text-decoration: none; display: inline-block; }
+.mv-btn.pri { background: #e8590c; border-color: #e8590c; color: #fff; }
+.mv-btn:hover { border-color: #e8590c; }
+.mv-acc select { font: 600 13px 'Red Hat Text', sans-serif; border: 1px solid #e1e7f0; border-radius: 9px; padding: 6px 8px; background: #fff; }
+
+.mv-barra { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #e1e7f0; margin: 4px 0 12px; }
+.mv-barra i { display: block; height: 100%; }
+.mv-ley { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+.mv-ley button { display: flex; flex-direction: column; align-items: flex-start; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; color: inherit; }
+.mv-ley b { font: 900 26px 'Red Hat Display', sans-serif; }
+.mv-ley span { font-size: 13px; color: #5a6779; display: flex; gap: 6px; align-items: center; }
+.mv-ley span i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+
+.mv-ab { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 0; border-top: 1px solid #e1e7f0; cursor: pointer; }
+.mv-ab:first-child { border-top: 0; padding-top: 0; }
+.mv-cod { font: 800 13.5px 'Red Hat Display', sans-serif; border-radius: 7px; padding: 3px 8px; white-space: nowrap; letter-spacing: .02em; background: #e9f0fa; color: #123f78; }
+.mv-cod.op { background: #fff4d9; color: #8a5a00; }
+.mv-ab .q { font-weight: 600; }
+.mv-ab .d { color: #5a6779; font-size: 13px; }
+.mv-dias { font: 900 18px 'Red Hat Display', sans-serif; text-align: right; white-space: nowrap; }
+.mv-dias small { display: block; font: 500 11.5px 'Red Hat Text', sans-serif; color: #5a6779; }
+.mv-viejo { color: #c62828; }
+
+.mv-fil { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.mv-chip { border: 1px solid #e1e7f0; background: #fff; color: #0f1b2d; border-radius: 999px; padding: 6px 12px; font: 600 13px 'Red Hat Text', sans-serif; cursor: pointer; }
+.mv-chip.on { background: #0b2e59; border-color: #0b2e59; color: #fff; }
+.mv-fil input, .mv-fil select { font: 16px 'Red Hat Text', sans-serif; border: 1px solid #e1e7f0; background: #fff; color: #0f1b2d; border-radius: 10px; padding: 7px 10px; }
+.mv-fil input { flex: 1 1 12em; min-width: 0; }
+.mv-res { display: grid; grid-template-columns: 9em minmax(0,1fr) minmax(0,1fr) auto; gap: 8px 14px; align-items: center; padding: 11px 8px; border-top: 1px solid #e1e7f0; cursor: pointer; border-radius: 10px; }
+.mv-res:hover { background: #fff6f0; }
+.mv-res.abierta { background: #fff1e8; }
+.mv-who { font-weight: 600; font-size: 14px; min-width: 0; }
+.mv-who small { display: block; color: #5a6779; font-weight: 500; font-size: 12.5px; }
+.mv-leg { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 0 10px; align-items: center; background: #f4f7fb; border-radius: 10px; padding: 7px 10px; min-width: 0; }
+.mv-leg .f { font: 800 15px 'Red Hat Display', sans-serif; white-space: nowrap; }
+.mv-leg .r { font-size: 13px; color: #5a6779; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mv-leg .r b { color: #0f1b2d; font-weight: 700; }
+.mv-leg .cambio { color: #e8590c; font-weight: 700; }
+.mv-leg.vacio { color: #5a6779; font-size: 13px; display: block; text-align: center; }
+.mv-det { padding: 4px 0 14px; }
+.mv-det .mv-acc { margin-top: 10px; }
+.mv-mas { text-align: center; margin-top: 10px; }
+@media (max-width: 760px) { .mv-res { grid-template-columns: minmax(0,1fr) auto; } .mv-res .mv-leg { grid-column: 1 / -1; } .mv-res .mv-est { grid-row: 1; grid-column: 2; justify-self: end; } }
+#msg-revisar { margin-bottom: 14px; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">🛫</div>
-  <div style="flex:1">
-    <h1>Mis Vuelos</h1>
-    <p id="header-sub">Cargando...</p>
+  <div class="mv-wrap">
+    <div class="mv-top">
+      <div class="mv-marca">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="flex:none"><rect width="34" height="34" rx="9" fill="#e8590c"/><path d="M8 19.5l6-1.6 5.6-8.4 2.6-.7-2.6 7.7 5.3-1.4 1.9-2.6 1.6-.4-1 4.4-.1.4-4.3 1.6-5.4 1.4 1.3 7.9-2.5.7-4.2-7.1-6 1.6-.9-1.7z" fill="#fff"/></svg>
+        <div style="min-width:0"><h1>Mis Vuelos</h1><p id="header-sub">Cargando...</p></div>
+      </div>
+      <button class="mv-revisar" id="btn-revisar" onclick="revisarGmail()"><svg id="ico-revisar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span id="txt-revisar">Revisar Gmail</span></button>
+      <button class="mv-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+    <nav>
+      <button class="active" data-tab="reservas" onclick="showTab('reservas')">Inicio</button>
+      <button data-accion="abiertos" onclick="verAbiertos()">Abiertos<b id="nav-abiertos">–</b></button>
+      <button data-tab="buscar" onclick="showTab('buscar')">Buscar vuelos</button>
+      <button data-tab="alertas" onclick="showTab('alertas')">Alertas de precio</button>
+      <button data-tab="estadisticas" onclick="showTab('estadisticas')">Estadísticas</button>
+      <button data-tab="indicadores" onclick="showTab('indicadores')">Indicadores</button>
+    </nav>
   </div>
-  <button onclick="cerrarSesion()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">Cerrar sesión</button>
 </header>
-
-<nav>
-  <button class="active" onclick="showTab('reservas')">✈ Reservas</button>
-  <button onclick="showTab('indicadores')">📊 Indicadores</button>
-  <button onclick="showTab('importar')">📥 Importar Gmail</button>
-  <button onclick="showTab('buscar')">🔍 Buscar Vuelos</button>
-  <button onclick="showTab('estadisticas')">📈 Estadísticas</button>
-  <button onclick="showTab('alertas')">🔔 Alertas de precio</button>
-</nav>
 
 <!-- Aviso: venció el permiso de Gmail (la app lo detecta sola y deja renovarlo acá mismo) -->
 <div id="banner-gmail" style="display:none;margin:16px auto 0;width:calc(100% - 32px);max-width:1068px;box-sizing:border-box;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:600;align-items:center;gap:12px;flex-wrap:wrap"></div>
@@ -611,73 +693,43 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
   <!-- ═══ TAB: RESERVAS ═══ -->
   <div id="tab-reservas" class="tab-content active">
 
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:14px;padding:14px 20px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span style="font-size:24px">🔔</span>
-        <span style="font-size:13px;color:#555">Verificá si cambió el horario de tus reservas <strong>Pendiente</strong> contra JetSMART</span>
-      </div>
-      <button class="btn btn-orange" id="btn-verificar" onclick="verificar()">
-        <span id="sp-verificar" class="spinner"></span>
-        <span id="txt-verificar">Verificar horarios</span>
-      </button>
-    </div>
-    <div id="msg-verificar" class="msg"></div>
+    <div id="msg-revisar" class="msg"></div>
 
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:14px;padding:14px 20px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span style="font-size:24px">📧</span>
-        <span style="font-size:13px;color:#555">Revisá tu Gmail por cambios de fecha/vuelo que hayas hecho en JetSMART (mismo código de reserva)</span>
+    <div class="mv-g1">
+      <div class="mv-col">
+        <div id="mv-proximo"><div class="mv-card mv-vacio">Cargando reservas...</div></div>
+        <section class="mv-card">
+          <h2>Tus reservas <small id="mv-total"></small></h2>
+          <div class="mv-barra" id="mv-barra"></div>
+          <div class="mv-ley" id="mv-ley"></div>
+        </section>
       </div>
-      <button class="btn btn-orange" id="btn-verificar-cambios" onclick="verificarCambiosVuelos()">
-        <span id="sp-verificar-cambios" class="spinner"></span>
-        <span id="txt-verificar-cambios">Verificar cambios en vuelos</span>
-      </button>
-    </div>
-    <div id="msg-verificar-cambios" class="msg"></div>
-
-    <div class="stats">
-      <div class="stat-card pendiente"><div class="stat-num" id="cnt-pendiente">–</div><div class="stat-label">Pendiente</div></div>
-      <div class="stat-card abierto">  <div class="stat-num" id="cnt-abierto">–</div>  <div class="stat-label">Abierto</div></div>
-      <div class="stat-card tomado">   <div class="stat-num" id="cnt-tomado">–</div>   <div class="stat-label">Tomado</div></div>
-      <div class="stat-card perdido">  <div class="stat-num" id="cnt-perdido">–</div>  <div class="stat-label">Perdido</div></div>
+      <div class="mv-col">
+        <section class="mv-card">
+          <h2>Para revisar <small id="mv-rev-cant"></small></h2>
+          <div id="mv-revisar"><p class="mv-vacio">Cargando...</p></div>
+        </section>
+        <section class="mv-card">
+          <h2>Abiertos <button class="mv-link" onclick="verAbiertos()">Ver todos</button></h2>
+          <div id="mv-abiertos"></div>
+        </section>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="filtros">
-        <div>
-          <label>Buscar</label>
-          <input type="text" id="f-texto" placeholder="Código, ciudad, vuelo..." oninput="renderTabla()">
-        </div>
-        <div>
-          <label>Estado</label>
-          <div class="estado-toggles">
-            <button class="est-tog tog-Pendiente active" data-est="Pendiente" onclick="toggleEstadoFiltro(this)">Pendiente</button>
-            <button class="est-tog tog-Abierto"   data-est="Abierto"   onclick="toggleEstadoFiltro(this)">Abierto</button>
-            <button class="est-tog tog-Tomado"    data-est="Tomado"    onclick="toggleEstadoFiltro(this)">Tomado</button>
-            <button class="est-tog tog-Perdido"   data-est="Perdido"   onclick="toggleEstadoFiltro(this)">Perdido</button>
-          </div>
-        </div>
-        <div>
-          <label>Mes</label>
-          <select id="f-mes" onchange="renderTabla()">
-            <option value="">Todos</option>
-            <option>Enero</option><option>Febrero</option><option>Marzo</option>
-            <option>Abril</option><option>Mayo</option><option>Junio</option>
-            <option>Julio</option><option>Agosto</option><option>Septiembre</option>
-            <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
-          </select>
-        </div>
-        <div>
-          <label>Titular</label>
-          <select id="f-titular" onchange="renderTabla()">
-            <option value="">Todos</option>
-          </select>
-        </div>
+    <section class="mv-card" id="mv-reservas-card">
+      <h2>Reservas <small>tocá una para ver su tarjeta</small></h2>
+      <div class="mv-fil" id="mv-fil">
+        <button class="mv-chip on" data-f="">Todas</button>
+        <button class="mv-chip" data-f="Pendiente">Pendientes</button>
+        <button class="mv-chip" data-f="Abierto">Abiertos</button>
+        <button class="mv-chip" data-f="Tomado">Volados</button>
+        <button class="mv-chip" data-f="Perdido">No los tomé</button>
+        <input id="mv-buscar" type="search" placeholder="Código, persona, ciudad o vuelo" aria-label="Buscar reserva">
+        <select id="mv-titular" aria-label="Persona"><option value="">Todas las personas</option></select>
       </div>
-      <div class="tabla-wrap" id="tabla-container">
-        <div class="no-data">Cargando reservas...</div>
-      </div>
-    </div>
+      <div id="tabla-container"><p class="mv-vacio">Cargando reservas...</p></div>
+      <div class="mv-mas"><button class="mv-btn" id="mv-vermas" hidden>Ver más</button></div>
+    </section>
   </div>
 
   <!-- ═══ TAB: INDICADORES ═══ -->
@@ -1135,7 +1187,6 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
 
 <script>
 var reservas = [];
-var TABS     = ['reservas','indicadores','importar','buscar','estadisticas','alertas'];
 
 // ── API ──
 function apiFetch(url, options) {
@@ -1174,6 +1225,7 @@ window.onload = function() {
   poblarDropdownsBuscar();
   initCalMes();
   cargarReservas();
+  cargarNovedades();
 };
 
 function poblarDropdownsBuscar() {
@@ -1192,10 +1244,8 @@ function poblarDropdownsBuscar() {
 // ── Tabs ───────────────────────────────────────────────────────
 function showTab(nombre) {
   document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
-  document.querySelectorAll('nav button').forEach(function(b)  { b.classList.remove('active'); });
+  document.querySelectorAll('nav button').forEach(function(b)  { b.classList.toggle('active', b.getAttribute('data-tab') === nombre); });
   document.getElementById('tab-'+nombre).classList.add('active');
-  var idx = TABS.indexOf(nombre);
-  if (idx >= 0) document.querySelectorAll('nav button')[idx].classList.add('active');
   if (nombre === 'indicadores') renderIndicadores();
   if (nombre === 'estadisticas') initEstadisticas();
   if (nombre === 'alertas') initAlertas();
@@ -1239,33 +1289,30 @@ function smVueloMasBarato(vuelos) {
 
 // ── Cargar reservas ────────────────────────────────────────────
 function cargarReservas() {
-  apiFetch('/api/reservas')
+  return apiFetch('/api/reservas')
     .then(function(data) {
       reservas = data;
       poblarFiltroTitular();
       poblarFiltrosIndicadores();
-      renderTabla();
-      actualizarStats();
-      document.getElementById('header-sub').textContent = reservas.length + ' reserva(s) cargada(s)';
+      renderInicio();
+      var ult = '';
+      try { ult = localStorage.getItem('mv-ultima-revision') || ''; } catch (e) {}
+      document.getElementById('header-sub').textContent = reservas.length + ' reservas' + (ult ? ' · revisado ' + ult : '');
     })
     .catch(function(err) {
-      document.getElementById('tabla-container').innerHTML =
-        '<div class="no-data">Error al cargar: ' + err.message + '</div>';
+      document.getElementById('tabla-container').innerHTML = '<p class="mv-vacio">Error al cargar: ' + esc(err.message) + '</p>';
     });
 }
 
 function poblarFiltroTitular() {
   var vistos = {};
-  reservas.forEach(function(r) {
-    r.titular.split(' / ').forEach(function(n) { vistos[n.trim()] = true; });
-  });
-  var sel = document.getElementById('f-titular');
-  sel.innerHTML = '<option value="">Todos</option>';
-  Object.keys(vistos).sort().forEach(function(n) {
-    var opt = document.createElement('option');
-    opt.value = n; opt.textContent = n;
-    sel.appendChild(opt);
-  });
+  reservas.forEach(function(r) { r.titular.split(' / ').forEach(function(n) { if (n.trim()) vistos[n.trim()] = true; }); });
+  var sel = document.getElementById('mv-titular');
+  var actual = sel.value;
+  sel.innerHTML = '<option value="">Todas las personas</option>' + Object.keys(vistos).sort().map(function(n) {
+    return '<option value="' + esc(n) + '">' + esc(nombreCorto(n)) + '</option>';
+  }).join('');
+  sel.value = actual;
 }
 
 function poblarFiltrosIndicadores() {
@@ -1278,11 +1325,8 @@ function poblarFiltrosIndicadores() {
     opt.value = a; opt.textContent = a;
     selA.appendChild(opt);
   });
-
   var titulares = {};
-  reservas.forEach(function(r) {
-    r.titular.split(' / ').forEach(function(n) { titulares[n.trim()] = true; });
-  });
+  reservas.forEach(function(r) { r.titular.split(' / ').forEach(function(n) { titulares[n.trim()] = true; }); });
   var selT = document.getElementById('ind-titular');
   selT.innerHTML = '<option value="">Todos</option>';
   Object.keys(titulares).sort().forEach(function(n) {
@@ -1292,49 +1336,7 @@ function poblarFiltrosIndicadores() {
   });
 }
 
-function actualizarStats() {
-  var counts = { Pendiente: 0, Abierto: 0, Tomado: 0, Perdido: 0 };
-  reservas.forEach(function(r) { if (counts[r.estado] !== undefined) counts[r.estado]++; });
-  document.getElementById('cnt-pendiente').textContent = counts.Pendiente;
-  document.getElementById('cnt-abierto').textContent   = counts.Abierto;
-  document.getElementById('cnt-tomado').textContent    = counts.Tomado;
-  document.getElementById('cnt-perdido').textContent   = counts.Perdido;
-}
-
-// ── Tabla de reservas ──────────────────────────────────────────
-var filtroEstados = { Pendiente: true, Abierto: false, Tomado: false, Perdido: false };
 var cambiosHorario = {}; // clave "codigo|IDA" o "codigo|VUELTA" -> {horaAntes, horaAhora, diff, estado}
-
-function renderLegCell(fecha, origen, destino, vuelo, salida, cambio) {
-  if (!fecha) return '<span style="color:#bbb">—</span>';
-  var horaHtml = '<span class="hora">' + (salida || '') + '</span>';
-  if (cambio) {
-    var badgeCls = cambio.estado === 'Abierto' ? 'estado-abierto' : 'estado-noabierto';
-    var abs      = Math.abs(cambio.diff);
-    var h        = Math.floor(abs / 60), m = abs % 60;
-    var diffStr  = (h > 0 ? h + 'h ' : '') + (m > 0 ? m + 'min' : '') +
-                   ' ' + (cambio.diff > 0 ? 'atraso' : 'adelanto');
-    var diffCls  = cambio.diff > 0 ? 'diff-atraso' : 'diff-adelanto';
-    horaHtml =
-      '<span class="hora" style="text-decoration:line-through;color:#000;font-weight:400">' + cambio.horaAntes + '</span> ' +
-      '<span class="hora" style="color:#E65100">→ ' + cambio.horaAhora + '</span><br>' +
-      '<span class="' + diffCls + '" style="font-size:11px">' + diffStr + '</span> ' +
-      '<span class="badge ' + badgeCls + '" style="font-size:10px;padding:2px 8px">' + cambio.estado + '</span>';
-  }
-  return '<div class="col-ruta">' +
-      '<div class="fecha">' + fecha + '</div>' +
-      '<div class="ruta">' + origen + ' → ' + destino + '</div>' +
-      '<div class="vuelo">' + (vuelo || '') + ' ' + horaHtml + '</div>' +
-    '</div>';
-}
-
-function toggleEstadoFiltro(btn) {
-  var est = btn.getAttribute('data-est');
-  filtroEstados[est] = !filtroEstados[est];
-  btn.classList.toggle('active', filtroEstados[est]);
-  renderTabla();
-}
-
 function fechaDmyMs(dmy) {
   if (!dmy) return null;
   var p = dmy.split('/');
@@ -1342,104 +1344,284 @@ function fechaDmyMs(dmy) {
   return new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0])).getTime();
 }
 
+// ── Utilidades del Inicio ──
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var MV_IATA = { 'resistencia': 'RES', 'buenos aires (aep)': 'AEP', 'buenos aires (eze)': 'EZE', 'cordoba': 'COR', 'neuquen': 'NQN', 'bariloche': 'BRC', 'ushuaia': 'USH', 'mendoza': 'MDZ', 'florianopolis': 'FLN', 'rio de janeiro': 'GIG', 'asuncion': 'ASU', 'santiago de chile': 'SCL', 'puerto iguazu': 'IGR', 'el calafate': 'FTE', 'tucuman': 'TUC', 'salta': 'SLA', 'jujuy': 'JUJ' };
+function sinTilde(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+function iata(c) { return MV_IATA[sinTilde(c)] || String(c || '').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(); }
+function ciudad(c) { return String(c || '').replace(/\s*\((AEP|EZE)\)/, ''); }
+function nombreCorto(n) { var w = String(n).trim().split(/\s+/); var p = w[0] === 'HECTOR' && w[1] === 'SANTIAGO' ? 'Santiago' : w[0]; return p.charAt(0) + p.slice(1).toLowerCase(); }
+function personas(t) { return String(t || '').split('/').map(function(x) { return x.trim() ? nombreCorto(x) : ''; }).filter(Boolean).join(' y '); }
+var MV_MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var MV_DIA = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+function dmy(f) { var p = String(f || '').split('/'); return p.length === 3 ? new Date(+p[2], +p[1] - 1, +p[0]) : null; }
+function hoy0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+function fCorta(f) { var x = dmy(f); if (!x) return f || ''; return x.getDate() + ' ' + MV_MES[x.getMonth()] + (x.getFullYear() !== new Date().getFullYear() ? ' ' + String(x.getFullYear()).slice(2) : ''); }
+function fLarga(f) { var x = dmy(f); return x ? MV_DIA[x.getDay()] + ' ' + x.getDate() + ' ' + MV_MES[x.getMonth()] : (f || ''); }
+var MV_SELLO = { Tomado: '✓ Volado', Abierto: '↺ Abierto', Pendiente: '⏳ Pendiente', Perdido: '✗ No lo tomé' };
+var MV_COLOR = { Pendiente: '#2f6fdb', Abierto: '#f2b01e', Tomado: '#1f9d55', Perdido: '#e03131' };
+function claseEst(e) { return MV_SELLO[e] ? 'e-' + e : 'e-Otro'; }
+function sello(e) { return MV_SELLO[e] || e || 'Sin estado'; }
+var AVION = '<svg class="avion" width="30" height="22" viewBox="-15 -11 30 22" aria-hidden="true"><path d="M-13 1l6-1.4 6.2-8.6 2.8-.6-3 8 6-1.4 2.2-2.8 1.6-.4-1.1 4.8-5.2 1.9-6 1.4 1.6 8.2-2.8.6-4.6-7.6-6.4 1.5z" fill="#e8590c"/></svg>';
+var ARCO = '<svg class="arco" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M3 46 Q 50 -14 97 46" fill="none" stroke="#d5deea" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+function urlReserva(c) { return 'https://booking.jetsmart.com/Booking/Retrieve?rl=' + encodeURIComponent(c) + '&ln=sanchez'; }
+
+// Tarjeta de embarque de una reserva. extra = { etiqueta, cuenta }
+function paseHtml(r, extra) {
+  extra = extra || {};
+  var fi = dmy(r.fechaIda);
+  var anio = fi && fi.getFullYear() !== new Date().getFullYear() ? ' · ' + fi.getFullYear() : '';
+  var talon = r.fechaVuelta
+    ? '<span class="mv-lbl">Vuelta</span><span class="t">' + esc(iata(r.origenVuelta)) + ' → ' + esc(iata(r.destinoVuelta)) + '</span><span class="h">' + esc(fLarga(r.fechaVuelta)) + ' · ' + esc(r.salidaVuelta) + '</span><span class="mv-lbl">' + esc(r.vueloVuelta) + '</span>'
+    : '<span class="mv-lbl">Vuelta</span><span class="t">Solo ida</span>';
+  return '<div class="mv-pase"><div class="mv-main">' +
+    '<div class="mv-cab"><span class="mv-lbl">' + esc(extra.etiqueta || 'Reserva ' + r.codigo + ' · ida') + '</span>' + (extra.cuenta ? '<span class="mv-cuenta">' + esc(extra.cuenta) + '</span>' : '') + '</div>' +
+    '<div class="mv-ruta">' +
+      '<div><div class="mv-iata">' + esc(iata(r.origenIda)) + '</div><div class="mv-ciudad">' + esc(ciudad(r.origenIda)) + '</div><div class="mv-hora">' + esc(r.salidaIda) + '</div></div>' +
+      '<div class="mv-vuelo">' + ARCO + AVION + '</div>' +
+      '<div style="text-align:right"><div class="mv-iata">' + esc(iata(r.destinoIda)) + '</div><div class="mv-ciudad">' + esc(ciudad(r.destinoIda)) + '</div><div class="mv-hora">' + esc(r.llegadaIda) + '</div></div>' +
+    '</div>' +
+    '<div class="mv-dat">' +
+      '<div><span class="mv-lbl">Fecha' + anio + '</span><b>' + esc(fLarga(r.fechaIda)) + '</b></div>' +
+      '<div><span class="mv-lbl">Vuelo</span><b>' + esc(r.vueloIda) + '</b></div>' +
+      '<div><span class="mv-lbl">Reserva</span><b>' + esc(r.codigo) + '</b></div>' +
+      '<div><span class="mv-lbl">Viajan</span><b title="' + esc(r.titular) + '">' + esc(personas(r.titular)) + '</b></div>' +
+    '</div></div>' +
+    '<div class="mv-talon">' + talon + '<span class="mv-sello ' + claseEst(r.estado) + '">' + esc(sello(r.estado)) + '</span></div></div>';
+}
+
+// ── Inicio ──
+var mvFiltro = '', mvCuantos = 12, mvAbierta = null;
+
+function renderInicio() {
+  renderProximo();
+  renderEstados();
+  renderAbiertos();
+  renderTabla();
+}
+
+// Próximo viaje: el tramo más cercano desde hoy de una reserva no volada.
+function renderProximo() {
+  var h = hoy0(), mejor = null;
+  reservas.forEach(function(r) {
+    if (r.estado === 'Tomado' || r.estado === 'Perdido') return;
+    [['ida', r.fechaIda], ['vuelta', r.fechaVuelta]].forEach(function(t) {
+      var d = dmy(t[1]);
+      if (d && d >= h && (!mejor || d < mejor.d)) mejor = { r: r, d: d, tramo: t[0] };
+    });
+  });
+  var el = document.getElementById('mv-proximo');
+  if (!mejor) {
+    el.innerHTML = '<div class="mv-card"><h2>Próximo viaje</h2><p class="mv-vacio">No tenés viajes próximos cargados. Cuando compres uno, tocá «Revisar Gmail» y aparece acá.</p><div style="text-align:center"><button class="mv-btn pri" onclick="showTab(\'buscar\')">Buscar vuelos</button></div></div>';
+    return;
+  }
+  var dias = Math.round((mejor.d - h) / 864e5);
+  el.innerHTML = paseHtml(mejor.r, { etiqueta: 'Próximo viaje · ' + mejor.tramo, cuenta: dias === 0 ? 'Es hoy' : dias === 1 ? 'Es mañana' : 'Faltan ' + dias + ' días' });
+}
+
+function renderEstados() {
+  var orden = ['Pendiente', 'Abierto', 'Tomado', 'Perdido'];
+  var c = {}; reservas.forEach(function(r) { c[r.estado] = (c[r.estado] || 0) + 1; });
+  var total = reservas.length || 1;
+  document.getElementById('mv-total').textContent = reservas.length + ' en total';
+  document.getElementById('mv-barra').innerHTML = orden.filter(function(e) { return c[e]; }).map(function(e) {
+    return '<i style="width:' + (c[e] / total * 100) + '%;background:' + MV_COLOR[e] + '" title="' + e + '"></i>';
+  }).join('');
+  var nombres = { Pendiente: 'Pendientes', Abierto: 'Abiertos', Tomado: 'Volados', Perdido: 'No los tomé' };
+  document.getElementById('mv-ley').innerHTML = orden.map(function(e) {
+    return '<button onclick="filtrarEstado(\'' + e + '\')"><b>' + (c[e] || 0) + '</b><span><i style="background:' + MV_COLOR[e] + '"></i>' + nombres[e] + '</span></button>';
+  }).join('');
+  document.getElementById('nav-abiertos').textContent = c.Abierto || 0;
+}
+
+function renderAbiertos() {
+  var h = hoy0();
+  var ab = reservas.filter(function(r) { return r.estado === 'Abierto'; }).sort(function(a, b) { return (dmy(a.fechaIda) || 0) - (dmy(b.fechaIda) || 0); });
+  var el = document.getElementById('mv-abiertos');
+  if (!ab.length) { el.innerHTML = '<p class="mv-vacio">No tenés reservas abiertas.</p>'; return; }
+  el.innerHTML = ab.slice(0, 3).map(function(r) {
+    var d = dmy(r.fechaIda), n = d ? Math.round((h - d) / 864e5) : null;
+    return '<div class="mv-ab" onclick="abrirReserva(\'' + esc(r.codigo) + '\')"><span class="mv-cod op">' + esc(r.codigo) + '</span>' +
+      '<div style="min-width:0"><div class="q">' + esc(iata(r.origenIda)) + ' → ' + esc(iata(r.destinoIda)) + ' · ' + esc(fCorta(r.fechaIda)) + '</div><div class="d">' + esc(personas(r.titular)) + '</div></div>' +
+      '<div class="mv-dias ' + (n > 180 ? 'mv-viejo' : '') + '">' + (n === null ? '–' : n < 0 ? 'en ' + (-n) + ' d' : n + ' d') + '<small>' + (n !== null && n < 0 ? 'para viajar' : 'abierto') + '</small></div></div>';
+  }).join('') + (ab.length > 3 ? '<div class="mv-mas"><button class="mv-link" onclick="verAbiertos()">y ' + (ab.length - 3) + ' más</button></div>' : '');
+}
+
+function legHtml(r, t) {
+  var f = t === 'ida' ? r.fechaIda : r.fechaVuelta;
+  if (!f) return '<div class="mv-leg vacio">Solo ida</div>';
+  var o = t === 'ida' ? r.origenIda : r.origenVuelta, d = t === 'ida' ? r.destinoIda : r.destinoVuelta;
+  var s = t === 'ida' ? r.salidaIda : r.salidaVuelta, v = t === 'ida' ? r.vueloIda : r.vueloVuelta;
+  var c = cambiosHorario[r.codigo + '|' + (t === 'ida' ? 'IDA' : 'VUELTA')];
+  var hora = c ? '<s>' + esc(c.horaAntes) + '</s> <span class="cambio">' + esc(c.horaAhora) + '</span>' : esc(s);
+  return '<div class="mv-leg"><span class="f">' + esc(fCorta(f)) + '</span><span class="r"><b>' + esc(iata(o)) + ' → ' + esc(iata(d)) + '</b> · ' + hora + ' <span class="mv-vu">· ' + esc(v) + '</span></span></div>';
+}
+
 function renderTabla() {
-  var texto   = document.getElementById('f-texto').value.toLowerCase();
-  var mes     = document.getElementById('f-mes').value;
-  var titular = document.getElementById('f-titular').value;
-
-  var activos = Object.keys(filtroEstados).filter(function(e) { return filtroEstados[e]; });
-  var totalEstados = Object.keys(filtroEstados).length;
-  var filtrarEst = activos.length > 0 && activos.length < totalEstados;
-
-  var filtradas = reservas.filter(function(r) {
-    if (filtrarEst && activos.indexOf(r.estado) < 0) return false;
-    if (mes     && r.mes     !== mes)     return false;
+  var texto = sinTilde(document.getElementById('mv-buscar').value);
+  var titular = document.getElementById('mv-titular').value;
+  var lista = reservas.filter(function(r) {
+    if (mvFiltro && r.estado !== mvFiltro) return false;
     if (titular && r.titular.indexOf(titular) < 0) return false;
     if (texto) {
-      var h = [r.codigo, r.titular, r.origenIda, r.destinoIda,
-               r.vueloIda, r.origenVuelta, r.destinoVuelta, r.vueloVuelta].join(' ').toLowerCase();
+      var h = sinTilde([r.codigo, r.titular, personas(r.titular), r.origenIda, r.destinoIda, r.vueloIda, r.origenVuelta, r.destinoVuelta, r.vueloVuelta, iata(r.origenIda), iata(r.destinoIda)].join(' '));
       if (h.indexOf(texto) < 0) return false;
     }
     return true;
+  }).sort(function(a, b) { return (fechaDmyMs(b.fechaIda) || 0) - (fechaDmyMs(a.fechaIda) || 0); });
+
+  var cont = document.getElementById('tabla-container');
+  if (!lista.length) { cont.innerHTML = '<p class="mv-vacio">No hay reservas con ese filtro.</p>'; document.getElementById('mv-vermas').hidden = true; return; }
+  cont.innerHTML = lista.slice(0, mvCuantos).map(function(r) {
+    var ab = mvAbierta === r.codigo;
+    return '<div class="mv-res' + (ab ? ' abierta' : '') + '" data-c="' + esc(r.codigo) + '" role="button" tabindex="0" aria-expanded="' + ab + '">' +
+      '<div class="mv-who"><span class="mv-cod">' + esc(r.codigo) + '</span><small>' + esc(personas(r.titular)) + '</small></div>' +
+      legHtml(r, 'ida') + legHtml(r, 'vuelta') +
+      '<span class="mv-est ' + claseEst(r.estado) + '">' + esc(sello(r.estado)) + '</span></div>' +
+      (ab ? detalleHtml(r) : '');
+  }).join('');
+  var vm = document.getElementById('mv-vermas');
+  vm.hidden = lista.length <= mvCuantos;
+  vm.textContent = 'Ver más (' + (lista.length - mvCuantos) + ')';
+  cont.querySelectorAll('.mv-res').forEach(function(el) {
+    var abrir = function() { mvAbierta = mvAbierta === el.getAttribute('data-c') ? null : el.getAttribute('data-c'); renderTabla(); };
+    el.onclick = abrir;
+    el.onkeydown = function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } };
   });
-
-  if (filtradas.length === 0) {
-    document.getElementById('tabla-container').innerHTML =
-      '<div class="no-data">Sin reservas para los filtros seleccionados.</div>';
-    return;
-  }
-
-  filtradas.sort(function(a, b) {
-    var ma = fechaDmyMs(a.fechaIda), mb = fechaDmyMs(b.fechaIda);
-    if (ma === null && mb === null) return 0;
-    if (ma === null) return 1;
-    if (mb === null) return -1;
-    return mb - ma;
-  });
-
-  var html = '<table><thead><tr>' +
-    '<th>Código</th><th>Estado</th><th>Titular</th><th>Año</th><th>Mes</th>' +
-    '<th>Ida</th><th>Vuelta</th><th>Rep.</th><th>Adm. Reserva</th>' +
-    '</tr></thead><tbody>';
-
-  filtradas.forEach(function(r) {
-    var ida    = renderLegCell(r.fechaIda,    r.origenIda,    r.destinoIda,    r.vueloIda,    r.salidaIda,    cambiosHorario[r.codigo + '|IDA']);
-    var vuelta = renderLegCell(r.fechaVuelta, r.origenVuelta, r.destinoVuelta, r.vueloVuelta, r.salidaVuelta, cambiosHorario[r.codigo + '|VUELTA']);
-
-    var repVal = (r.reprog === 'Si' || r.reprog === 'Sí') ? 'Si' : 'No';
-    var repBtn = '<button class="rep-btn rep-' + repVal.toLowerCase() + '" ' +
-                 'id="rep-' + r.codigo + '" data-val="' + repVal + '" ' +
-                 'onclick="toggleRep(\'' + r.codigo + '\',this)">' + (repVal === 'Si' ? 'Sí' : 'No') + '</button>';
-
-    var estSel = '<select class="est-sel st-' + r.estado + '" id="est-' + r.codigo + '" ' +
-                 'onchange="cambiarCampo(\'' + r.codigo + '\',\'estado\',this.value,this)">' +
-                 '<option value="Pendiente"' + (r.estado==='Pendiente'?' selected':'') + '>Pendiente</option>' +
-                 '<option value="Abierto"'   + (r.estado==='Abierto'  ?' selected':'') + '>Abierto</option>' +
-                 '<option value="Tomado"'    + (r.estado==='Tomado'   ?' selected':'') + '>Tomado</option>' +
-                 '<option value="Perdido"'   + (r.estado==='Perdido'  ?' selected':'') + '>Perdido</option>' +
-                 '</select>';
-
-    var verUrl = 'https://booking.jetsmart.com/Booking/Retrieve?rl=' + r.codigo + '&ln=sanchez';
-    html += '<tr>' +
-      '<td class="col-code">' + r.codigo + '</td>' +
-      '<td>' + estSel + '</td>' +
-      '<td class="col-titular">' + r.titular + '</td>' +
-      '<td>' + (r.anio || '—') + '</td>' +
-      '<td>' + (r.mes || '—') + '</td>' +
-      '<td>' + ida + '</td>' +
-      '<td>' + vuelta + '</td>' +
-      '<td>' + repBtn + '</td>' +
-      '<td><a href="' + verUrl + '" target="_blank" class="btn btn-primary" style="padding:6px 12px;font-size:12px;white-space:nowrap">Adm. Reserva</a></td>' +
-      '</tr>';
-  });
-
-  html += '</tbody></table>';
-  document.getElementById('tabla-container').innerHTML = html;
 }
 
-function cambiarCampo(codigo, campo, valor, el) {
-  if (campo === 'estado') {
-    el.className = 'est-sel st-' + valor;
-    for (var i = 0; i < reservas.length; i++) {
-      if (reservas[i].codigo === codigo) { reservas[i].estado = valor; break; }
-    }
-    actualizarStats();
-  }
-  apiFetch('/api/actualizar', { method: 'POST', body: { codigo: codigo, campo: campo, valor: valor } })
-    .catch(function(err) { alert('Error al guardar: ' + err.message); });
+function detalleHtml(r) {
+  var c = esc(r.codigo);
+  var rep = (r.reprog === 'Si' || r.reprog === 'Sí') ? 'Si' : 'No';
+  var botones = r.estado === 'Abierto'
+    ? '<a class="mv-btn pri" href="' + urlReserva(r.codigo) + '" target="_blank" rel="noopener">Reprogramar o pedir devolución</a><button class="mv-btn" onclick="cambiarEstado(\'' + c + '\',\'Tomado\')">Ya lo usé</button>'
+    : '<a class="mv-btn pri" href="' + urlReserva(r.codigo) + '" target="_blank" rel="noopener">Administrar en JetSMART</a>';
+  return '<div class="mv-det">' + paseHtml(r) + '<div class="mv-acc">' + botones +
+    '<button class="mv-btn" onclick="copiarItinerario(\'' + c + '\', this)">Copiar itinerario</button>' +
+    '<label class="mv-lbl" style="display:flex;gap:6px;align-items:center">Estado <select onchange="cambiarEstado(\'' + c + '\', this.value)">' +
+      ['Pendiente', 'Abierto', 'Tomado', 'Perdido'].map(function(e) { return '<option value="' + e + '"' + (r.estado === e ? ' selected' : '') + '>' + sello(e) + '</option>'; }).join('') +
+    '</select></label>' +
+    '<button class="mv-btn" onclick="toggleRepro(\'' + c + '\')">Reprogramado: ' + (rep === 'Si' ? 'Sí' : 'No') + '</button>' +
+    '</div></div>';
 }
 
-function toggleRep(codigo, btn) {
-  var curVal = btn.getAttribute('data-val');
-  var newVal = (curVal === 'Si') ? 'No' : 'Si';
-  btn.setAttribute('data-val', newVal);
-  btn.textContent  = newVal === 'Si' ? 'Sí' : 'No';
-  btn.className    = 'rep-btn rep-' + newVal.toLowerCase();
-  for (var i = 0; i < reservas.length; i++) {
-    if (reservas[i].codigo === codigo) { reservas[i].reprog = newVal; break; }
-  }
-  apiFetch('/api/actualizar', { method: 'POST', body: { codigo: codigo, campo: 'rep', valor: newVal } })
-    .catch(function(err) { alert('Error al guardar: ' + err.message); });
+function buscarReserva(codigo) { for (var i = 0; i < reservas.length; i++) if (reservas[i].codigo === codigo) return reservas[i]; return null; }
+
+function cambiarEstado(codigo, valor) {
+  var r = buscarReserva(codigo);
+  if (!r) return;
+  var antes = r.estado;
+  r.estado = valor;
+  renderInicio();
+  apiFetch('/api/actualizar', { method: 'POST', body: { codigo: codigo, campo: 'estado', valor: valor } })
+    .catch(function(err) { r.estado = antes; renderInicio(); mostrarMsg('msg-revisar', '❌ No se pudo guardar el estado de ' + codigo + ': ' + err.message, 'error'); });
+}
+function cambiarCampo(codigo, campo, valor) { if (campo === 'estado') cambiarEstado(codigo, valor); }
+
+function toggleRepro(codigo) {
+  var r = buscarReserva(codigo);
+  if (!r) return;
+  var nuevo = (r.reprog === 'Si' || r.reprog === 'Sí') ? 'No' : 'Si';
+  r.reprog = nuevo;
+  renderTabla();
+  apiFetch('/api/actualizar', { method: 'POST', body: { codigo: codigo, campo: 'rep', valor: nuevo } })
+    .catch(function(err) { mostrarMsg('msg-revisar', '❌ No se pudo guardar: ' + err.message, 'error'); });
+}
+
+function copiarItinerario(codigo, btn) {
+  var r = buscarReserva(codigo);
+  if (!r) return;
+  var t = 'Reserva ' + r.codigo + ' (' + personas(r.titular) + ')\n' +
+    'Ida: ' + fLarga(r.fechaIda) + ' ' + (dmy(r.fechaIda) ? dmy(r.fechaIda).getFullYear() : '') + ' · ' + r.vueloIda + ' · ' + ciudad(r.origenIda) + ' ' + r.salidaIda + ' → ' + ciudad(r.destinoIda) + ' ' + r.llegadaIda +
+    (r.fechaVuelta ? '\nVuelta: ' + fLarga(r.fechaVuelta) + ' · ' + r.vueloVuelta + ' · ' + ciudad(r.origenVuelta) + ' ' + r.salidaVuelta + ' → ' + ciudad(r.destinoVuelta) + ' ' + r.llegadaVuelta : '');
+  var listo = function() { var o = btn.textContent; btn.textContent = '✓ Copiado'; setTimeout(function() { btn.textContent = o; }, 1800); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(listo, function() { prompt('Copiá el itinerario:', t); });
+  else prompt('Copiá el itinerario:', t);
+}
+
+function filtrarEstado(e) {
+  mvFiltro = e; mvCuantos = 12;
+  document.querySelectorAll('#mv-fil .mv-chip').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-f') === e); });
+  renderTabla();
+}
+function verAbiertos() {
+  showTab('reservas');
+  filtrarEstado('Abierto');
+  document.querySelectorAll('nav button').forEach(function(b) { b.classList.toggle('active', b.getAttribute('data-accion') === 'abiertos'); });
+  document.getElementById('mv-reservas-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function abrirReserva(codigo) {
+  mvFiltro = ''; mvAbierta = codigo;
+  document.getElementById('mv-buscar').value = codigo;
+  filtrarEstado('');
+  var el = document.querySelector('.mv-res[data-c="' + codigo + '"]');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('#mv-fil .mv-chip').forEach(function(b) { b.onclick = function() { filtrarEstado(b.getAttribute('data-f')); }; });
+  document.getElementById('mv-buscar').oninput = function() { mvCuantos = 12; renderTabla(); };
+  document.getElementById('mv-titular').onchange = function() { mvCuantos = 12; renderTabla(); };
+  document.getElementById('mv-vermas').onclick = function() { mvCuantos += 20; renderTabla(); };
+});
+
+// ── Para revisar (cambios de JetSMART guardados en la hoja Novedades) ──
+function fmtMin(m) {
+  var a = Math.abs(m), t = a >= 1440 ? Math.round(a / 1440) + ' días' : a >= 60 ? Math.floor(a / 60) + ' h' + (a % 60 ? ' ' + (a % 60) : '') : a + ' min';
+  return (m < 0 ? '−' : '+') + t;
+}
+function cargarNovedades() {
+  apiFetch('/api/novedades').then(function(lista) {
+    document.getElementById('mv-rev-cant').textContent = lista.length ? lista.length + (lista.length === 1 ? ' cambio de JetSMART' : ' cambios de JetSMART') : '';
+    var el = document.getElementById('mv-revisar');
+    if (!lista.length) { el.innerHTML = '<p class="mv-vacio">✅ Nada para revisar. Cuando JetSMART cambie un vuelo, aparece acá.</p>'; return; }
+    el.innerHTML = lista.slice(0, 4).map(function(n) {
+      var abrio = n.estadoAhora === 'Abierto' && n.estadoAntes !== 'Abierto';
+      var filas = (n.eventos || []).slice(-3).map(function(e) {
+        return '<span>' + esc(e.tramo) + '</span><s>' + esc(e.antes) + '</s><em>' + esc(e.ahora) + ' · ' + esc(fmtMin(e.minutos)) + '</em>';
+      }).join('');
+      return '<div class="mv-rev"><div class="t"><span>' + esc(n.codigo) + ' · ' + esc(personas(n.titular)) + '</span>' + (abrio ? '<span class="mv-sello e-Abierto">↺ Quedó abierto</span>' : '') + '</div>' +
+        (filas ? '<div class="mv-cmp"><span class="h"></span><span class="h">Antes</span><span class="h">Ahora</span>' + filas + '</div>' : '') +
+        '<div class="mv-acc"><button class="mv-btn pri" onclick="novedadVista(' + Number(n.fila) + ', this)">Entendido</button><a class="mv-btn" href="' + urlReserva(n.codigo) + '" target="_blank" rel="noopener">Ver en JetSMART</a><button class="mv-btn" onclick="abrirReserva(\'' + esc(n.codigo) + '\')">Ver tarjeta</button></div></div>';
+    }).join('') + (lista.length > 4 ? '<p class="mv-lbl" style="text-align:center">y ' + (lista.length - 4) + ' más</p>' : '');
+  }).catch(function() { document.getElementById('mv-revisar').innerHTML = '<p class="mv-vacio">No se pudieron cargar los cambios.</p>'; });
+}
+function novedadVista(fila, btn) {
+  btn.disabled = true;
+  apiFetch('/api/novedades', { method: 'POST', body: { fila: fila } }).then(cargarNovedades)
+    .catch(function(err) { btn.disabled = false; mostrarMsg('msg-revisar', '❌ ' + err.message, 'error'); });
+}
+
+// ── Revisar Gmail: importa reservas nuevas, busca cambios y revisa horarios, en un solo paso ──
+function revisarGmail() {
+  var btn = document.getElementById('btn-revisar'), txt = document.getElementById('txt-revisar'), ico = document.getElementById('ico-revisar');
+  btn.disabled = true; ico.classList.add('gira');
+  ocultarMsg('msg-revisar');
+  var res = {};
+  var paso = function(t) { txt.textContent = t; };
+  paso('Buscando reservas nuevas…');
+  apiFetch('/api/importar-gmail', { method: 'POST' })
+    .then(function(r) { res.nuevas = r.added || 0; paso('Buscando cambios…'); return apiFetch('/api/verificar-cambios-vuelos', { method: 'POST' }); })
+    .then(function(r) { res.cambios = r; paso('Revisando horarios…'); return apiFetch('/api/verificar-horarios', { method: 'POST' }); })
+    .then(function(h) {
+      cambiosHorario = {};
+      (h || []).forEach(function(c) { cambiosHorario[c.codigo + '|' + c.leg] = c; });
+      var reservasCambio = (res.cambios && res.cambios.reservas) || [];
+      var abiertas = reservasCambio.filter(function(r) { return r.estadoAhora === 'Abierto' && r.estadoAntes !== 'Abierto'; }).map(function(r) { return r.codigo; });
+      (h || []).forEach(function(c) { if (c.estado === 'Abierto' && abiertas.indexOf(c.codigo) < 0) abiertas.push(c.codigo); });
+      var partes = [];
+      if (res.nuevas) partes.push('📥 ' + res.nuevas + (res.nuevas === 1 ? ' reserva nueva' : ' reservas nuevas'));
+      if (abiertas.length) partes.push('🔓 Quedaron abiertas: ' + abiertas.join(', '));
+      var otras = reservasCambio.filter(function(r) { return r.eventos.length && abiertas.indexOf(r.codigo) < 0; }).length;
+      if (otras) partes.push('✏️ ' + otras + ' con horarios actualizados');
+      mostrarMsg('msg-revisar', partes.length ? partes.join(' · ') : '✅ Todo al día: sin reservas nuevas ni cambios.', abiertas.length ? 'error' : partes.length ? 'info' : 'ok');
+      var ahora = new Date();
+      var hhmm = 'hoy ' + String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
+      try { localStorage.setItem('mv-ultima-revision', hhmm); } catch (e) {}
+      return cargarReservas().then(cargarNovedades);
+    })
+    .catch(function(err) { mostrarError('msg-revisar', err); })
+    .then(function() { btn.disabled = false; ico.classList.remove('gira'); txt.textContent = 'Revisar Gmail'; });
 }
 
 // ── Indicadores ────────────────────────────────────────────────
@@ -1601,84 +1783,7 @@ function importar() {
     });
 }
 
-// ── Verificar horarios (integrado en Reservas, solo mira Pendiente) ────
-function verificar() {
-  var btn = document.getElementById('btn-verificar');
-  btn.disabled = true;
-  document.getElementById('sp-verificar').classList.add('show');
-  document.getElementById('txt-verificar').textContent = 'Verificando...';
-  ocultarMsg('msg-verificar');
-
-  apiFetch('/api/verificar-horarios', { method: 'POST' })
-    .then(function(cambios) {
-      btn.disabled = false;
-      document.getElementById('sp-verificar').classList.remove('show');
-      document.getElementById('txt-verificar').textContent = 'Verificar horarios';
-
-      if (cambios.length === 0) {
-        mostrarMsg('msg-verificar', '✅ Sin cambios de horario. Todos los vuelos están en el horario original.', 'ok');
-        return;
-      }
-
-      mostrarMsg('msg-verificar', '⚠️ Se detectaron ' + cambios.length + ' cambio(s) de horario. Marcados en la tabla.', 'error');
-
-      cambios.forEach(function(c) {
-        cambiosHorario[c.codigo + '|' + c.leg] = c;
-      });
-
-      actualizarStats();
-      renderTabla();
-    })
-    .catch(function(err) {
-      btn.disabled = false;
-      document.getElementById('sp-verificar').classList.remove('show');
-      document.getElementById('txt-verificar').textContent = 'Verificar horarios';
-      mostrarMsg('msg-verificar', '❌ Error: ' + err.message, 'error');
-    });
-}
-
-// ── Verificar cambios en vuelos (Gmail, reservas ya cargadas) ──
-function verificarCambiosVuelos() {
-  var btn = document.getElementById('btn-verificar-cambios');
-  btn.disabled = true;
-  document.getElementById('sp-verificar-cambios').classList.add('show');
-  document.getElementById('txt-verificar-cambios').textContent = 'Revisando Gmail...';
-  ocultarMsg('msg-verificar-cambios');
-
-  apiFetch('/api/verificar-cambios-vuelos', { method: 'POST' })
-    .then(function(cambios) {
-      btn.disabled = false;
-      document.getElementById('sp-verificar-cambios').classList.remove('show');
-      document.getElementById('txt-verificar-cambios').textContent = 'Verificar cambios en vuelos';
-
-      // Respuesta: { mailsLeidos, reservas: [{ codigo, titular, estadoAntes, estadoAhora, abre, eventos }] }
-      var reservas = (cambios && cambios.reservas) || [];
-      var abiertas = reservas.filter(function(r) { return r.estadoAhora === 'Abierto' && r.estadoAntes !== 'Abierto'; });
-      var actualizadas = reservas.filter(function(r) { return r.eventos.length; });
-      if (!actualizadas.length && !abiertas.length) {
-        mostrarMsg('msg-verificar-cambios', '✅ Sin cambios nuevos en tus vuelos.', 'ok');
-        return;
-      }
-      var fmtMin = function(m) { var a = Math.abs(m), t = a >= 60 ? Math.floor(a / 60) + ' h ' + (a % 60 ? (a % 60) + ' min' : '') : a + ' min'; return (m < 0 ? 'se adelantó ' : 'se atrasó ') + t.trim(); };
-      var txt = '';
-      if (abiertas.length) {
-        txt += '🔓 Quedaron ABIERTO ' + abiertas.length + ': ' + abiertas.map(function(r) {
-          var ev = r.eventos.filter(function(e) { return e.abre; }).pop();
-          return r.codigo + (ev ? ' (' + ev.tramo.toLowerCase() + ' ' + fmtMin(ev.minutos) + ')' : '');
-        }).join(', ') + '. ';
-      }
-      var otras = actualizadas.length - abiertas.length;
-      if (otras > 0) txt += '✏️ ' + otras + ' reserva(s) con horarios actualizados.';
-      mostrarMsg('msg-verificar-cambios', txt, abiertas.length ? 'error' : 'info');
-      cargarReservas();
-    })
-    .catch(function(err) {
-      btn.disabled = false;
-      document.getElementById('sp-verificar-cambios').classList.remove('show');
-      document.getElementById('txt-verificar-cambios').textContent = 'Verificar cambios en vuelos';
-      mostrarError('msg-verificar-cambios', err);
-    });
-}
+// (Verificar horarios y Verificar cambios ahora corren juntos en revisarGmail())
 
 // ── Buscar vuelos — Calendario ────────────────────────────────
 var calTipo        = 'ida';

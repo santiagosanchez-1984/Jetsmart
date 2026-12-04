@@ -2,6 +2,7 @@ const cors = require('../lib/cors');
 const { isAuthenticated } = require('../lib/auth');
 const { getSheetsClient, SHEET_ID } = require('../lib/sheets');
 const { abre } = require('../lib/reglaAbierto');
+const { agregarNovedades } = require('../lib/novedades');
 const { dmyAiso, isoDmy, ciudadAIata, padHora, diffMinutos, fetchDisponibilidad, getHoy } = require('../lib/jetsmart');
 
 const SHEET_VUELOS = 'Vuelos JetSMART';
@@ -57,6 +58,15 @@ module.exports = async function(req, res) {
         if (abre(diff)) abrir[item.fila] = true;
       }
     }
+
+    // «Para revisar»: los tramos que JetSMART movió y abren la reserva (una novedad por reserva).
+    const porCod = {};
+    cambios.filter(c => c.estado === 'Abierto').forEach(c => {
+      const r = filas.find(f => f[0] === c.codigo) || [];
+      (porCod[c.codigo] = porCod[c.codigo] || { codigo: c.codigo, titular: r[3] || '', estadoAntes: r[1] || '', estadoAhora: 'Abierto', eventos: [] })
+        .eventos.push({ tramo: c.leg === 'IDA' ? 'Ida' : 'Vuelta', antes: c.fecha.slice(0, 5) + ' ' + c.horaAntes, ahora: c.fecha.slice(0, 5) + ' ' + c.horaAhora, minutos: c.diff, abre: true, fuente: 'Horario de JetSMART' });
+    });
+    await agregarNovedades(sheets, Object.values(porCod));
 
     // Regla de «Abierto»: se guarda en la planilla (antes solo se mostraba).
     const filasAbrir = Object.keys(abrir);
