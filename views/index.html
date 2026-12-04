@@ -617,6 +617,30 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
 .mv-lbl { font-size: 12.5px; color: #5a6779; font-weight: 600; }
 .mv-vacio { color: #5a6779; font-size: 14px; text-align: center; padding: 18px 8px; }
 
+.mv-pase2 { background: #fff; border: 1px solid #e1e7f0; border-radius: 16px; overflow: hidden; max-width: 560px; }
+.mv-p2-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; background: #0b2e59; color: #fff; }
+.mv-p2-cab .mv-lbl { color: #9fb7da; margin-right: 6px; }
+.mv-p2-cab b { font: 900 17px 'Red Hat Display', sans-serif; letter-spacing: .02em; }
+.mv-p2-cab small { display: block; color: #c9d8ee; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.mv-tr { padding: 12px 16px 14px; }
+.mv-tr + .mv-tr { border-top: 2px dashed #e1e7f0; }
+.mv-tr-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: #24344d; margin-bottom: 8px; }
+.mv-tr-tipo { background: #eef3fa; color: #0b2e59; font: 800 11.5px 'Red Hat Text', sans-serif; text-transform: uppercase; letter-spacing: .06em; border-radius: 6px; padding: 2px 7px; }
+.mv-tr-vu { color: #5a6779; font-weight: 600; }
+.mv-cambio { background: #fff1e8; color: #c2410c; font: 800 12px 'Red Hat Text', sans-serif; border-radius: 999px; padding: 2px 9px; }
+.mv-tr-ruta { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; }
+.mv-tr-ruta .d { text-align: right; }
+.mv-tr-iata { font: 900 30px/1 'Red Hat Display', sans-serif; letter-spacing: -.02em; color: #0f1b2d; }
+.mv-tr-hora { font: 800 16px 'Red Hat Display', sans-serif; margin-top: 3px; white-space: nowrap; }
+.mv-tr-hora s { color: #8a96a8; font-weight: 600; font-size: 14px; }
+.mv-nueva { color: #e8590c; }
+.mv-tr-ciu { font-size: 12px; color: #5a6779; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.mv-tr-ruta .d .mv-tr-ciu { margin-left: auto; }
+.mv-tr-linea { display: flex; align-items: center; gap: 4px; min-width: 40px; }
+.mv-tr-linea i { flex: 1; border-top: 2px dashed #c5d1e2; }
+.mv-tr-linea i:last-child { position: relative; }
+.mv-tr-linea i:last-child::after { content: ""; position: absolute; right: -2px; top: -6px; border: 5px solid transparent; border-left: 7px solid #c5d1e2; }
+.mv-tr-solo { color: #5a6779; font-size: 13.5px; }
 .mv-pase { display: grid; grid-template-columns: minmax(0,1fr) 172px; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid #e1e7f0; }
 .mv-pase .mv-main { padding: 18px 22px 20px; min-width: 0; }
 .mv-cab { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -704,6 +728,12 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
 .mv-dev-gc span { font-size: 12px; color: #5a5480; }
 .mv-dev-gc b { font: 700 15px ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #24344d; word-break: break-all; }
 .mv-dev-gc .mv-btn { padding: 5px 10px; font-size: 12.5px; }
+.mv-rev-card { border: 2px solid #f2b01e; }
+.mv-rev-dev { color: #4c2fc4; font-weight: 700; margin: 6px 0 2px; }
+.mv-rev-card[hidden] { display: none; }
+.mv-btn-hor { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 13px; }
+.mv-btn-hor:disabled { opacity: .7; cursor: wait; }
+.mv-btn-hor.gira svg { animation: mvgira 1s linear infinite; }
 .mv-dev-res { background: #f3f0ff; color: #4c2fc4; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; font-size: 14px; }
 .mv-det .mv-acc { margin-top: 10px; }
 .mv-mas { text-align: center; margin-top: 10px; }
@@ -770,18 +800,19 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
       </div>
       <div class="mv-col">
         <section class="mv-card">
-          <h2>Para revisar <small id="mv-rev-cant"></small></h2>
-          <div id="mv-revisar"><p class="mv-vacio">Cargando...</p></div>
-        </section>
-        <section class="mv-card">
           <h2>Abiertos <button class="mv-link" onclick="verAbiertos()">Ver todos</button></h2>
           <div id="mv-abiertos"></div>
         </section>
       </div>
     </div>
 
+    <section class="mv-card mv-rev-card" id="mv-rev-card" hidden>
+      <h2>Para revisar <small id="mv-rev-cant"></small></h2>
+      <div id="mv-revisar"></div>
+    </section>
+
     <section class="mv-card" id="mv-reservas-card">
-      <h2>Reservas <small>tocá una para ver su tarjeta</small></h2>
+      <h2>Reservas <button class="mv-btn mv-btn-hor" id="btn-horarios" onclick="revisarHorarios()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Revisar horarios</span></button></h2>
       <div class="mv-fil" id="mv-fil">
         <button class="mv-chip on" data-f="">Todas</button>
         <button class="mv-chip" data-f="Pendiente">Pendientes</button>
@@ -1413,6 +1444,7 @@ function poblarFiltrosIndicadores() {
   });
 }
 
+var mvCambios = {}; // codigo -> { Ida: {antes, ahora, minutos}, Vuelta: … } (de la hoja Novedades)
 var cambiosHorario = {}; // clave "codigo|IDA" o "codigo|VUELTA" -> {horaAntes, horaAhora, diff, estado}
 function fechaDmyMs(dmy) {
   if (!dmy) return null;
@@ -1444,28 +1476,51 @@ var ARCO = '<svg class="arco" viewBox="0 0 100 60" preserveAspectRatio="none" ar
 function urlReserva(c) { return 'https://booking.jetsmart.com/Booking/Retrieve?rl=' + encodeURIComponent(c) + '&ln=sanchez'; }
 
 // Tarjeta de embarque de una reserva. extra = { etiqueta, cuenta }
+// Cambio de horario conocido para un tramo: primero lo revisado recién, si no lo guardado en «Novedades».
+function cambioDe(r, t) {
+  var c = cambiosHorario[r.codigo + '|' + (t === 'ida' ? 'IDA' : 'VUELTA')];
+  if (c) return { antes: c.horaAntes, ahora: c.horaAhora, min: c.diff };
+  var g = (mvCambios[r.codigo] || {})[t === 'ida' ? 'Ida' : 'Vuelta'];
+  if (!g) return null;
+  var hora = function(x) { return (String(x || '').match(/(\d{1,2}:\d{2})\s*$/) || [])[1] || ''; };
+  var a = hora(g.antes), b = hora(g.ahora);
+  return a && b && a !== b ? { antes: a, ahora: b, min: g.minutos } : null;
+}
+var AVION_DER = '<svg class="mv-av" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#e8590c"/></svg>';
+function tramoHtml(r, t) {
+  var f = t === 'ida' ? r.fechaIda : r.fechaVuelta;
+  if (!f) return '';
+  var o = t === 'ida' ? r.origenIda : r.origenVuelta, d = t === 'ida' ? r.destinoIda : r.destinoVuelta;
+  var sal = t === 'ida' ? r.salidaIda : r.salidaVuelta, lle = t === 'ida' ? r.llegadaIda : r.llegadaVuelta;
+  var v = t === 'ida' ? r.vueloIda : r.vueloVuelta;
+  var c = cambioDe(r, t), fd = dmy(f);
+  var anio = fd && fd.getFullYear() !== new Date().getFullYear() ? ' ' + fd.getFullYear() : '';
+  var horaSal = c ? '<s>' + esc(c.antes) + '</s> <span class="mv-nueva">' + esc(c.ahora) + '</span>' : esc(sal);
+  var aviso = c ? '<span class="mv-cambio">' + (c.min != null ? 'Cambió ' + esc(fmtMin(c.min)) : 'Cambió el horario') + '</span>' : '';
+  return '<div class="mv-tr">' +
+    '<div class="mv-tr-top"><span class="mv-tr-tipo">' + (t === 'ida' ? 'Ida' : 'Vuelta') + '</span><b>' + esc(fLarga(f)) + anio + '</b><span class="mv-tr-vu">' + esc(v) + '</span>' + aviso + '</div>' +
+    '<div class="mv-tr-ruta">' +
+      '<div><div class="mv-tr-iata">' + esc(iata(o)) + '</div><div class="mv-tr-hora">' + horaSal + '</div><div class="mv-tr-ciu">' + esc(ciudad(o)) + '</div></div>' +
+      '<div class="mv-tr-linea"><i></i>' + AVION_DER + '<i></i></div>' +
+      '<div class="d"><div class="mv-tr-iata">' + esc(iata(d)) + '</div><div class="mv-tr-hora">' + horaLlegada(sal, lle, c) + '</div><div class="mv-tr-ciu">' + esc(ciudad(d)) + '</div></div>' +
+    '</div></div>';
+}
+// Llegada: si la planilla ya tiene el horario nuevo, es la guardada; si no, se corre lo mismo que la salida.
+function horaLlegada(sal, lle, c) {
+  if (!c || sal === c.ahora || !lle) return esc(lle || '');
+  if (c.min == null) return '&nbsp;';
+  var m = lle.split(':'), t = ((+m[0] * 60 + +m[1] + c.min) % 1440 + 1440) % 1440;
+  return '<span class="mv-nueva">' + String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0') + '</span>';
+}
 function paseHtml(r, extra) {
   extra = extra || {};
-  var fi = dmy(r.fechaIda);
-  var anio = fi && fi.getFullYear() !== new Date().getFullYear() ? ' · ' + fi.getFullYear() : '';
-  var talon = r.fechaVuelta
-    ? '<span class="mv-lbl">Vuelta</span><span class="t">' + esc(iata(r.origenVuelta)) + ' → ' + esc(iata(r.destinoVuelta)) + '</span><span class="h">' + esc(fLarga(r.fechaVuelta)) + ' · ' + esc(r.salidaVuelta) + '</span><span class="mv-lbl">' + esc(r.vueloVuelta) + '</span>'
-    : '<span class="mv-lbl">Vuelta</span><span class="t">Solo ida</span>';
-  return '<div class="mv-pase"><div class="mv-main">' +
-    '<div class="mv-cab"><span class="mv-lbl">' + esc(extra.etiqueta || 'Reserva ' + r.codigo + ' · ida') + '</span>' + (extra.cuenta ? '<span class="mv-cuenta">' + esc(extra.cuenta) + '</span>' : '') + '</div>' +
-    '<div class="mv-ruta">' +
-      '<div><div class="mv-iata">' + esc(iata(r.origenIda)) + '</div><div class="mv-ciudad">' + esc(ciudad(r.origenIda)) + '</div><div class="mv-hora">' + esc(r.salidaIda) + '</div></div>' +
-      '<div class="mv-vuelo">' + ARCO + AVION + '</div>' +
-      '<div style="text-align:right"><div class="mv-iata">' + esc(iata(r.destinoIda)) + '</div><div class="mv-ciudad">' + esc(ciudad(r.destinoIda)) + '</div><div class="mv-hora">' + esc(r.llegadaIda) + '</div></div>' +
-    '</div>' +
-    '<div class="mv-dat">' +
-      '<div><span class="mv-lbl">Fecha' + anio + '</span><b>' + esc(fLarga(r.fechaIda)) + '</b></div>' +
-      '<div><span class="mv-lbl">Vuelo</span><b>' + esc(r.vueloIda) + '</b></div>' +
-      '<div><span class="mv-lbl">Reserva</span><b>' + esc(r.codigo) + '</b></div>' +
-      '<div><span class="mv-lbl">Viajan</span><b title="' + esc(r.titular) + '">' + esc(personas(r.titular)) + '</b></div>' +
-    '</div></div>' +
-    '<div class="mv-talon">' + talon + '<span class="mv-sello ' + claseEst(r.estado) + '">' + esc(sello(r.estado)) + '</span></div></div>';
+  return '<div class="mv-pase2">' +
+    '<div class="mv-p2-cab"><div><span class="mv-lbl">' + esc(extra.etiqueta || 'Reserva') + '</span><b>' + esc(r.codigo) + '</b><small title="' + esc(r.titular) + '">' + esc(personas(r.titular)) + '</small></div>' +
+      (extra.cuenta ? '<span class="mv-cuenta">' + esc(extra.cuenta) + '</span>' : '<span class="mv-sello ' + claseEst(r.estado) + '">' + esc(sello(r.estado)) + '</span>') + '</div>' +
+    tramoHtml(r, 'ida') + (r.fechaVuelta ? tramoHtml(r, 'vuelta') : '<div class="mv-tr mv-tr-solo">Solo ida</div>') +
+    '</div>';
 }
+
 
 // ── Inicio ──
 var mvFiltro = '', mvCuantos = 1000, mvAbierta = null;
@@ -1530,8 +1585,8 @@ function legHtml(r, t) {
   if (!f) return '<div class="mv-leg vacio">Solo ida</div>';
   var o = t === 'ida' ? r.origenIda : r.origenVuelta, d = t === 'ida' ? r.destinoIda : r.destinoVuelta;
   var s = t === 'ida' ? r.salidaIda : r.salidaVuelta, v = t === 'ida' ? r.vueloIda : r.vueloVuelta;
-  var c = cambiosHorario[r.codigo + '|' + (t === 'ida' ? 'IDA' : 'VUELTA')];
-  var hora = c ? '<s>' + esc(c.horaAntes) + '</s> <span class="cambio">' + esc(c.horaAhora) + '</span>' : esc(s);
+  var c = cambioDe(r, t);
+  var hora = c ? '<s>' + esc(c.antes) + '</s> <span class="cambio">' + esc(c.ahora) + '</span>' : esc(s);
   return '<div class="mv-leg"><span class="f">' + esc(fCorta(f)) + '</span><span class="r"><b>' + esc(iata(o)) + ' → ' + esc(iata(d)) + '</b> · ' + hora + ' <span class="mv-vu">· ' + esc(v) + '</span></span></div>';
 }
 
@@ -1680,27 +1735,78 @@ function fmtMin(m) {
   var a = Math.abs(m), t = a >= 1440 ? Math.round(a / 1440) + ' días' : a >= 60 ? Math.floor(a / 60) + ' h' + (a % 60 ? ' ' + (a % 60) : '') : a + ' min';
   return (m < 0 ? '−' : '+') + t;
 }
+function cargarCambios() {
+  return apiFetch('/api/novedades?todas=1').then(function(lista) {
+    mvCambios = {};
+    lista.slice().reverse().forEach(function(n) { // de la más vieja a la más nueva: queda el último cambio de cada tramo
+      (n.eventos || []).forEach(function(e) {
+        if (!e.tramo || !e.antes || !e.ahora) return;
+        var m = mvCambios[n.codigo] = mvCambios[n.codigo] || {};
+        m[e.tramo] = m[e.tramo] ? { antes: m[e.tramo].antes, ahora: e.ahora, minutos: null } : { antes: e.antes, ahora: e.ahora, minutos: e.minutos };
+      });
+    });
+    if (reservas && reservas.length) renderTabla();
+  }).catch(function() {});
+}
 function cargarNovedades() {
+  cargarCambios();
   apiFetch('/api/novedades').then(function(lista) {
     document.getElementById('mv-rev-cant').textContent = lista.length ? lista.length + (lista.length === 1 ? ' cambio de JetSMART' : ' cambios de JetSMART') : '';
     var el = document.getElementById('mv-revisar');
-    if (!lista.length) { el.innerHTML = '<p class="mv-vacio">✅ Nada para revisar. Cuando JetSMART cambie un vuelo, aparece acá.</p>'; return; }
+    document.getElementById('mv-rev-card').hidden = !lista.length;
+    if (!lista.length) { el.innerHTML = ''; return; }
     el.innerHTML = lista.slice(0, 4).map(function(n) {
       var abrio = n.estadoAhora === 'Abierto' && n.estadoAntes !== 'Abierto';
+      var evDev = (n.eventos || []).filter(function(e) { return e.tipo === 'devolucion'; })[0], esDev = !!evDev, devTexto = '';
+      if (evDev) { var di = devInfo({ devolucion: evDev.detalle }); devTexto = (di.tipo === 'Gift Card' ? 'Devuelto en Gift Card' : di.tipo === 'Dinero' ? 'Devuelto en dinero' : 'Devolución pedida') + (di.montoTxt ? ' · ' + di.montoTxt : '') + (di.fecha ? ' · ' + di.fecha : ''); }
       var filas = (n.eventos || []).slice(-3).map(function(e) {
         if (e.tipo === 'devolucion') return '<span>↩</span><em style="grid-column:2 / -1">' + esc(e.detalle) + '</em>';
         return '<span>' + esc(e.tramo) + '</span><s>' + esc(e.antes) + '</s><em>' + esc(e.ahora) + ' · ' + esc(fmtMin(e.minutos)) + '</em>';
       }).join('');
-      return '<div class="mv-rev"><div class="t"><span>' + esc(n.codigo) + ' · ' + esc(personas(n.titular)) + '</span>' + (abrio ? '<span class="mv-sello e-Abierto">↺ Quedó abierto</span>' : '') + '</div>' +
-        (filas ? '<div class="mv-cmp"><span class="h"></span><span class="h">Antes</span><span class="h">Ahora</span>' + filas + '</div>' : '') +
+      return '<div class="mv-rev"><div class="t"><span>' + esc(n.codigo) + ' · ' + esc(personas(n.titular)) + '</span>' + (abrio ? '<span class="mv-sello e-Abierto">↺ Quedó abierto</span>' : esDev ? '<span class="mv-sello e-Devuelto">↩ Devuelto</span>' : '') + '</div>' +
+        (filas && !esDev ? '<div class="mv-cmp"><span class="h"></span><span class="h">Antes</span><span class="h">Ahora</span>' + filas + '</div>' : '') +
+        (esDev ? '<p class="mv-rev-dev">↩ ' + esc(devTexto) + '</p>' : '') +
         '<div class="mv-acc"><button class="mv-btn pri" onclick="novedadVista(' + Number(n.fila) + ', this)">Entendido</button><a class="mv-btn" href="' + urlReserva(n.codigo) + '" target="_blank" rel="noopener">Ver en JetSMART</a><button class="mv-btn" onclick="abrirReserva(\'' + esc(n.codigo) + '\')">Ver tarjeta</button></div></div>';
     }).join('') + (lista.length > 4 ? '<p class="mv-lbl" style="text-align:center">y ' + (lista.length - 4) + ' más</p>' : '');
-  }).catch(function() { document.getElementById('mv-revisar').innerHTML = '<p class="mv-vacio">No se pudieron cargar los cambios.</p>'; });
+  }).catch(function() { document.getElementById('mv-rev-card').hidden = true; });
 }
 function novedadVista(fila, btn) {
   btn.disabled = true;
   apiFetch('/api/novedades', { method: 'POST', body: { fila: fila } }).then(cargarNovedades)
     .catch(function(err) { btn.disabled = false; mostrarMsg('msg-revisar', '❌ ' + err.message, 'error'); });
+}
+
+function mostrarResumen(res, h, textoOk) {
+  var reservasCambio = (res.cambios && res.cambios.reservas) || [];
+  var abiertas = reservasCambio.filter(function(r) { return r.estadoAhora === 'Abierto' && r.estadoAntes !== 'Abierto'; }).map(function(r) { return r.codigo; });
+  (h || []).forEach(function(c) { if (c.estado === 'Abierto' && abiertas.indexOf(c.codigo) < 0) abiertas.push(c.codigo); });
+  var partes = [];
+  if (res.nuevas) partes.push('📥 ' + res.nuevas + (res.nuevas === 1 ? ' reserva nueva' : ' reservas nuevas'));
+  if (abiertas.length) partes.push('🔓 Quedaron abiertas: ' + abiertas.join(', '));
+  if (res.devs && res.devs.length) partes.push('↩ Devoluciones registradas: ' + res.devs.join(', '));
+  var otras = reservasCambio.filter(function(r) { return r.eventos.length && abiertas.indexOf(r.codigo) < 0; }).length;
+  var horas = (h || []).filter(function(c) { return c.estado !== 'Abierto'; }).length;
+  if (otras || horas) partes.push('✏️ ' + (otras + horas) + ' con horarios cambiados');
+  mostrarMsg('msg-revisar', partes.length ? partes.join(' · ') : textoOk, abiertas.length ? 'error' : partes.length ? 'info' : 'ok');
+}
+
+// ── Revisar horarios: solo mira si JetSMART cambió algún vuelo (mails de cambio + horarios), sin importar nada ──
+function revisarHorarios() {
+  var btn = document.getElementById('btn-horarios'), txt = btn.querySelector('span');
+  btn.disabled = true; btn.classList.add('gira');
+  ocultarMsg('msg-revisar');
+  var res = {};
+  txt.textContent = 'Buscando cambios…';
+  apiFetch('/api/verificar-cambios-vuelos', { method: 'POST' })
+    .then(function(r) { res.cambios = r; txt.textContent = 'Revisando horarios…'; return apiFetch('/api/verificar-horarios', { method: 'POST' }); })
+    .then(function(h) {
+      cambiosHorario = {};
+      (h || []).forEach(function(c) { cambiosHorario[c.codigo + '|' + c.leg] = c; });
+      mostrarResumen(res, h, '✅ Horarios al día: ningún vuelo cambió.');
+      return cargarReservas().then(cargarNovedades);
+    })
+    .catch(function(err) { mostrarError('msg-revisar', err); })
+    .then(function() { btn.disabled = false; btn.classList.remove('gira'); txt.textContent = 'Revisar horarios'; document.getElementById('msg-revisar').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 }
 
 // ── Revisar Gmail: importa reservas nuevas, busca cambios y revisa horarios, en un solo paso ──
@@ -1718,16 +1824,7 @@ function revisarGmail() {
     .then(function(h) {
       cambiosHorario = {};
       (h || []).forEach(function(c) { cambiosHorario[c.codigo + '|' + c.leg] = c; });
-      var reservasCambio = (res.cambios && res.cambios.reservas) || [];
-      var abiertas = reservasCambio.filter(function(r) { return r.estadoAhora === 'Abierto' && r.estadoAntes !== 'Abierto'; }).map(function(r) { return r.codigo; });
-      (h || []).forEach(function(c) { if (c.estado === 'Abierto' && abiertas.indexOf(c.codigo) < 0) abiertas.push(c.codigo); });
-      var partes = [];
-      if (res.nuevas) partes.push('📥 ' + res.nuevas + (res.nuevas === 1 ? ' reserva nueva' : ' reservas nuevas'));
-      if (abiertas.length) partes.push('🔓 Quedaron abiertas: ' + abiertas.join(', '));
-      if (res.devs && res.devs.length) partes.push('↩ Devoluciones registradas: ' + res.devs.join(', '));
-      var otras = reservasCambio.filter(function(r) { return r.eventos.length && abiertas.indexOf(r.codigo) < 0; }).length;
-      if (otras) partes.push('✏️ ' + otras + ' con horarios actualizados');
-      mostrarMsg('msg-revisar', partes.length ? partes.join(' · ') : '✅ Todo al día: sin reservas nuevas ni cambios.', abiertas.length ? 'error' : partes.length ? 'info' : 'ok');
+      mostrarResumen(res, h, '✅ Todo al día: sin reservas nuevas ni cambios.');
       var ahora = new Date();
       var hhmm = 'hoy ' + String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
       try { localStorage.setItem('mv-ultima-revision', hhmm); } catch (e) {}

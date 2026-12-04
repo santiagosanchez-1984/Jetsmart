@@ -14,7 +14,7 @@ module.exports = async function(req, res) {
       await marcarVista(sheets, (req.body || {}).fila);
       return res.json({ ok: true });
     }
-    res.json(await listarNovedades(sheets));
+    res.json(await listarNovedades(sheets, req.query && req.query.todas === '1'));
   } catch (e) {
     res.status(e.status || 500).json({ error: e.message });
   }
