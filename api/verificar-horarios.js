@@ -60,6 +60,8 @@ module.exports = async function(req, res) {
       }
     }
 
+    if (String((req.query || {}).simular || '') === '1') return res.json(cambios); // ?simular=1: no escribe nada
+
     // «Para revisar»: los tramos que JetSMART movió y abren la reserva (una novedad por reserva).
     const porCod = {};
     cambios.filter(c => c.estado === 'Abierto').forEach(c => {

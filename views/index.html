@@ -1893,7 +1893,8 @@ function mostrarResumen(res, h, textoOk) {
   if (abiertas.length) partes.push('🔓 Quedaron abiertas: ' + abiertas.join(', '));
   if (res.devs && res.devs.length) partes.push('↩ Devoluciones registradas: ' + res.devs.join(', '));
   if (res.noEnt) partes.push('📭 ' + res.noEnt + (res.noEnt === 1 ? ' mail que no entendí' : ' mails que no entendí') + ' (mirá arriba)');
-  var otras = reservasCambio.filter(function(r) { return r.eventos.length && abiertas.indexOf(r.codigo) < 0; }).length;
+  // Solo cuentan los cambios que hizo JetSMART (no tus propias compras o reprogramaciones).
+  var otras = reservasCambio.filter(function(r) { return abiertas.indexOf(r.codigo) < 0 && r.eventos.some(function(e) { return /JetSMART/.test(e.fuente || ''); }); }).length;
   var horas = (h || []).filter(function(c) { return c.estado !== 'Abierto'; }).length;
   if (otras || horas) partes.push('✏️ ' + (otras + horas) + ' con horarios cambiados');
   mostrarMsg('msg-revisar', partes.length ? partes.join(' · ') : textoOk, abiertas.length ? 'error' : partes.length ? 'info' : 'ok');
