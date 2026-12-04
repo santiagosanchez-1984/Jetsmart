@@ -1,0 +1,27 @@
+# Revisión automática de Mis Vuelos cada 12 horas (08:00 y 20:00 de Argentina).
+# Hace lo mismo que el botón «Revisar Gmail»: reservas nuevas, cambios de JetSMART, horarios, devoluciones
+# y mails que la app no entendió. Si hubo algo nuevo, la app te manda un mail a tu Gmail. Si no, nada.
+# Usa los mismos CRON_SECRET (secret) y APP_URL (variable) que «Alertas de precio».
+# Se puede correr a mano desde Actions → «Revisar vuelos» → Run workflow.
+name: Revisar vuelos
+
+on:
+  schedule:
+    - cron: '0 11,23 * * *'   # 11 y 23 UTC = 08:00 y 20:00 Argentina
+  workflow_dispatch:
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Revisar Gmail y horarios
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL || 'https://vuelos.zetawap.com.ar' }}
+        run: |
+          status=$(curl -sS -m 540 -o resp.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$APP_URL/api/cron-revisar")
+          cat resp.json; echo
+          test "$status" = "200"
