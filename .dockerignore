@@ -8,6 +8,7 @@ zip
 *.zip
 *.har
 *.png
+!public/icons/*.png
 *.bat
 *.log
 /*.gs

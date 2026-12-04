@@ -31,6 +31,17 @@ const server = http.createServer(async (req, res) => {
   req.query = Object.fromEntries(fullUrl.searchParams);
   patchRes(res);
 
+  // Archivos de la app instalable (PWA): manifiesto, service worker, íconos, página sin conexión.
+  const PUBLICOS = { '.webmanifest': 'application/manifest+json', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.html': 'text/html; charset=utf-8' };
+  if (/^\/(manifest\.webmanifest|sw\.js|offline\.html|icons\/[a-z0-9-]+\.png)$/.test(url)) {
+    const archivo = path.join(__dirname, 'public', url.slice(1));
+    if (fs.existsSync(archivo)) {
+      res.setHeader('Content-Type', PUBLICOS[path.extname(archivo)] || 'application/octet-stream');
+      res.setHeader('Cache-Control', url === '/sw.js' ? 'no-cache' : 'public, max-age=86400');
+      return res.end(fs.readFileSync(archivo));
+    }
+  }
+
   // API routes
   if (url.startsWith('/api/')) {
     const relPath = url.slice(1).replace(/\//g, path.sep);

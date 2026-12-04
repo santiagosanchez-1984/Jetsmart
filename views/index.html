@@ -2,9 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>🛫 Mis Vuelos</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%AB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2e59">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis Vuelos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Mis Vuelos</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800;900&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -37,7 +44,24 @@ nav button { flex: none; background: none; border: none; color: #c9d8ee; padding
 nav button:hover { color: #fff; }
 nav button.active { color: #fff; border-bottom-color: #e8590c; }
 nav button b { background: #e8590c; color: #fff; border-radius: 999px; font-size: 11.5px; padding: 1px 7px; margin-left: 5px; }
-@media (max-width: 560px) { .mv-marca p { display: none; } .mv-revisar { padding: 9px 12px; } .mv-salir { display: none; } }
+.mv-salir { display: flex; align-items: center; gap: 6px; }
+.mv-ni { display: none; width: 22px; height: 22px; }
+.mv-ct { display: none; }
+header { padding-top: env(safe-area-inset-top); }
+@media (max-width: 560px) { .mv-marca p { display: none; } .mv-revisar { padding: 9px 12px; } .mv-salir { padding: 9px; } .mv-salir span { display: none; } }
+/* ── Celular: barra de navegación abajo, como app ── */
+@media (max-width: 600px) {
+  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid #dbe3ee; box-shadow: 0 -4px 18px rgba(11,46,89,.08); gap: 0; overflow: visible; padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); }
+  header nav button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; color: #6b7a90; border-bottom: 0; border-radius: 10px; position: relative; font-size: 11.5px; font-weight: 700; }
+  header nav button:hover { color: #0b2e59; }
+  header nav button.active { color: #e8590c; border-bottom: 0; background: #fff3eb; }
+  .mv-ni { display: block; }
+  .mv-lg { display: none; } .mv-ct { display: inline; }
+  .mv-nl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  header nav button b { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; font-size: 10px; padding: 0 5px; line-height: 16px; }
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .mv-top { padding: 12px 0; }
+}
 
 /* ── Main layout ── */
 main { max-width: 1240px; margin: 0 auto; padding: 22px max(4vw, 16px) 40px; }
@@ -667,19 +691,19 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
   <div class="mv-wrap">
     <div class="mv-top">
       <div class="mv-marca">
-        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="flex:none"><rect width="34" height="34" rx="9" fill="#e8590c"/><path d="M8 19.5l6-1.6 5.6-8.4 2.6-.7-2.6 7.7 5.3-1.4 1.9-2.6 1.6-.4-1 4.4-.1.4-4.3 1.6-5.4 1.4 1.3 7.9-2.5.7-4.2-7.1-6 1.6-.9-1.7z" fill="#fff"/></svg>
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="flex:none"><rect width="34" height="34" rx="9" fill="#e8590c"/><g transform="translate(17 17) rotate(45) translate(-12 -12) translate(3.6 3.6) scale(.7)"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fff"/></g></svg>
         <div style="min-width:0"><h1>Mis Vuelos</h1><p id="header-sub">Cargando...</p></div>
       </div>
       <button class="mv-revisar" id="btn-revisar" onclick="revisarGmail()"><svg id="ico-revisar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span id="txt-revisar">Revisar Gmail</span></button>
-      <button class="mv-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+      <button class="mv-salir" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Cerrar sesión</span></button>
     </div>
     <nav>
-      <button class="active" data-tab="reservas" onclick="showTab('reservas')">Inicio</button>
-      <button data-accion="abiertos" onclick="verAbiertos()">Abiertos<b id="nav-abiertos">–</b></button>
-      <button data-tab="buscar" onclick="showTab('buscar')">Buscar vuelos</button>
-      <button data-tab="alertas" onclick="showTab('alertas')">Alertas de precio</button>
-      <button data-tab="estadisticas" onclick="showTab('estadisticas')">Estadísticas</button>
-      <button data-tab="indicadores" onclick="showTab('indicadores')">Indicadores</button>
+      <button class="active" data-tab="reservas" onclick="showTab('reservas')"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="mv-nl">Inicio</span></button>
+      <button data-accion="abiertos" onclick="verAbiertos()"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 9.9-1"/><rect x="4" y="11" width="16" height="10" rx="2"/></svg><span class="mv-nl">Abiertos</span><b id="nav-abiertos">–</b></button>
+      <button data-tab="buscar" onclick="showTab('buscar')"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="mv-nl"><span class="mv-lg">Buscar vuelos</span><span class="mv-ct">Buscar</span></span></button>
+      <button data-tab="alertas" onclick="showTab('alertas')"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="mv-nl"><span class="mv-lg">Alertas de precio</span><span class="mv-ct">Precios</span></span></button>
+      <button data-tab="estadisticas" onclick="showTab('estadisticas')"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="mv-nl"><span class="mv-lg">Estadísticas</span><span class="mv-ct">Historial</span></span></button>
+      <button data-tab="indicadores" onclick="showTab('indicadores')"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12l6.4 6.4"/></svg><span class="mv-nl"><span class="mv-lg">Indicadores</span><span class="mv-ct">Datos</span></span></button>
     </nav>
   </div>
 </header>
@@ -3224,5 +3248,6 @@ function renderStatsAlerta(a, h) {
   }).join('');
 }
 </script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });</script>
 </body>
 </html>
