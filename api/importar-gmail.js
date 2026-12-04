@@ -1,7 +1,7 @@
 const cors = require('../lib/cors');
 const { isAuthenticated } = require('../lib/auth');
 const { getSheetsClient, SHEET_ID, getSheetGid } = require('../lib/sheets');
-const { buscarEmailsItinerario } = require('../lib/gmail');
+const { buscarEmailsItinerario, responderError } = require('../lib/gmail');
 const { parsearConfirmacion, construirFila, dmyAiso } = require('../lib/jetsmart');
 
 const SHEET_VUELOS = 'Vuelos JetSMART';
@@ -46,7 +46,7 @@ module.exports = async function(req, res) {
 
     res.json({ added: nuevas.length });
   } catch (e) {
-    res.status(e.status || 500).json({ error: e.message });
+    responderError(res, e);
   }
 };
 

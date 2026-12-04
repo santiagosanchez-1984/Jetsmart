@@ -54,8 +54,14 @@ const server = http.createServer(async (req, res) => {
   try {
     const { tokens } = await oauth2Client.getToken(code);
     res.end('Listo, ya podés cerrar esta pestaña y volver a la terminal.');
-    console.log('\nGMAIL_REFRESH_TOKEN=' + tokens.refresh_token + '\n');
-    console.log('Pegá esa línea en tu .env y agregala también como variable de entorno en Vercel.');
+    // Se guarda directo en el .env (sin mostrarlo en pantalla).
+    const fs = require('fs');
+    const envPath = require('path').join(__dirname, '..', '.env');
+    let env = fs.readFileSync(envPath, 'utf8');
+    if (/^GMAIL_REFRESH_TOKEN=.*$/m.test(env)) env = env.replace(/^GMAIL_REFRESH_TOKEN=.*$/m, 'GMAIL_REFRESH_TOKEN=' + tokens.refresh_token);
+    else env += '\nGMAIL_REFRESH_TOKEN=' + tokens.refresh_token + '\n';
+    fs.writeFileSync(envPath, env);
+    console.log('\nListo: GMAIL_REFRESH_TOKEN nuevo guardado en .env. Falta cargarlo en Cloud Run.\n');
   } catch (e) {
     res.end('Error al canjear el código: ' + e.message);
     console.error('Error:', e.message);

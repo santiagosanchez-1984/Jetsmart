@@ -602,6 +602,10 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
   <button onclick="showTab('alertas')">🔔 Alertas de precio</button>
 </nav>
 
+<!-- Aviso: venció el permiso de Gmail (la app lo detecta sola y deja renovarlo acá mismo) -->
+<div id="banner-gmail" style="display:none;margin:16px auto 0;width:calc(100% - 32px);max-width:1068px;box-sizing:border-box;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:600;align-items:center;gap:12px;flex-wrap:wrap"></div>
+
+
 <main>
 
   <!-- ═══ TAB: RESERVAS ═══ -->
@@ -1142,7 +1146,11 @@ function apiFetch(url, options) {
     body: options.body ? JSON.stringify(options.body) : undefined,
   }).then(function(r) {
     return r.json().then(function(data) {
-      if (!r.ok) throw new Error(data && data.error ? data.error : 'Error ' + r.status);
+      if (!r.ok) {
+        var err = new Error(data && data.error ? data.error : 'Error ' + r.status);
+        if (data && data.gmailVencido) { err.gmailVencido = true; mostrarBannerGmail('vencido'); }
+        throw err;
+      }
       return data;
     });
   });
@@ -1162,6 +1170,7 @@ var MESES_CORTO = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','
 
 // ── Inicio ─────────────────────────────────────────────────────
 window.onload = function() {
+  revisarPermisoGmail();
   poblarDropdownsBuscar();
   initCalMes();
   cargarReservas();
@@ -1588,7 +1597,7 @@ function importar() {
       btn.disabled = false;
       document.getElementById('sp-importar').classList.remove('show');
       document.getElementById('txt-importar').textContent = 'Importar ahora';
-      mostrarMsg('msg-importar', '❌ Error: ' + err.message, 'error');
+      mostrarError('msg-importar', err);
     });
 }
 
@@ -1659,7 +1668,7 @@ function verificarCambiosVuelos() {
       btn.disabled = false;
       document.getElementById('sp-verificar-cambios').classList.remove('show');
       document.getElementById('txt-verificar-cambios').textContent = 'Verificar cambios en vuelos';
-      mostrarMsg('msg-verificar-cambios', '❌ Error: ' + err.message, 'error');
+      mostrarError('msg-verificar-cambios', err);
     });
 }
 
@@ -2184,6 +2193,53 @@ function mostrarMsg(id, texto, tipo) {
   var el = document.getElementById(id);
   el.textContent = texto;
   el.className = 'msg ' + tipo + ' show';
+}
+// Mensaje de error de un botón: si fue por el permiso de Gmail vencido, ofrece renovarlo ahí mismo.
+function mostrarError(id, err) {
+  if (err && err.gmailVencido) {
+    var el = document.getElementById(id);
+    el.innerHTML = '⚠️ Venció el permiso para leer tu Gmail. <a href="/api/oauth?action=gmail" style="margin-left:8px;display:inline-block;background:#C62828;color:#fff;padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:700">Renovar permiso de Gmail</a>';
+    el.className = 'msg error show';
+    return;
+  }
+  mostrarMsg(id, '❌ Error: ' + (err && err.message ? err.message : err), 'error');
+}
+
+// ── Permiso de Gmail ─────────────────────────────────────────
+function mostrarBannerGmail(estado, detalle) {
+  var b = document.getElementById('banner-gmail');
+  if (!b) return;
+  if (estado === 'vencido') {
+    b.style.background = '#FFEBEE'; b.style.color = '#C62828'; b.style.border = '1px solid #EF9A9A';
+    b.innerHTML = '<span style="flex:1 1 220px">⚠️ Venció el permiso para leer tu Gmail: no se pueden importar reservas ni detectar cambios de vuelos, y las alertas de precio no mandan mail.</span>' +
+      '<a href="/api/oauth?action=gmail" style="background:#C62828;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:700;white-space:nowrap">Renovar permiso de Gmail</a>';
+  } else if (estado === 'ok') {
+    b.style.background = '#E8F5E9'; b.style.color = '#2E7D32'; b.style.border = '1px solid #A5D6A7';
+    b.innerHTML = '<span style="flex:1 1 220px">✅ Listo: se renovó el permiso de Gmail. Ya podés importar y verificar cambios.</span>';
+    setTimeout(function() { b.style.display = 'none'; }, 8000);
+  } else {
+    b.style.background = '#FFF8E1'; b.style.color = '#8D6E00'; b.style.border = '1px solid #FFE082';
+    b.innerHTML = '<span style="flex:1 1 220px">' + detalle + '</span><a href="/api/oauth?action=gmail" style="background:#8D6E00;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:700;white-space:nowrap">Probar de nuevo</a>';
+  }
+  b.style.display = 'flex';
+}
+function revisarPermisoGmail() {
+  var q = new URLSearchParams(location.search);
+  var g = q.get('gmail');
+  if (g) {
+    history.replaceState(null, '', location.pathname);
+    if (g === 'ok') { mostrarBannerGmail('ok'); return; }
+    var motivos = {
+      cancelado: 'No se renovó el permiso de Gmail (se canceló en Google).',
+      permisos: 'Faltó tildar los permisos de leer y enviar mails en la pantalla de Google.',
+      cuenta: 'Esa cuenta de Google no está habilitada: entrá con tu Gmail.',
+    };
+    mostrarBannerGmail('aviso', '⚠️ ' + (motivos[g === 'cancelado' ? 'cancelado' : q.get('m')] || 'No se pudo renovar el permiso de Gmail.'));
+    return;
+  }
+  fetch('/api/oauth?action=gmail-estado').then(function(r) { return r.json(); }).then(function(d) {
+    if (d && d.ok === false && d.vencido) mostrarBannerGmail('vencido');
+  }).catch(function() {});
 }
 function ocultarMsg(id) { document.getElementById(id).className = 'msg'; }
 function numARS(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }

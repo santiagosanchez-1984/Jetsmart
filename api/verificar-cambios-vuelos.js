@@ -1,7 +1,7 @@
 const cors = require('../lib/cors');
 const { isAuthenticated } = require('../lib/auth');
 const { getSheetsClient, SHEET_ID } = require('../lib/sheets');
-const { getGmailClient, buscarEmailPorCodigo, mapConcurrencia } = require('../lib/gmail');
+const { getGmailClient, buscarEmailPorCodigo, mapConcurrencia, responderError } = require('../lib/gmail');
 const { parsearConfirmacion, iataACiudad, padHora, MESES } = require('../lib/jetsmart');
 
 const SHEET_VUELOS = 'Vuelos JetSMART';
@@ -32,7 +32,7 @@ module.exports = async function(req, res) {
     // Busqueda dirigida por codigo (no un escaneo de los ultimos N emails):
     // asi una reserva vieja con un cambio real no se pierde solo porque hay
     // muchos emails mas nuevos de otras reservas en el medio.
-    const gmail = getGmailClient();
+    const gmail = await getGmailClient();
     const bodiesPorCodigo = await mapConcurrencia(codigos, 8, codigo => buscarEmailPorCodigo(gmail, codigo));
 
     const cambios = [];
@@ -85,7 +85,7 @@ module.exports = async function(req, res) {
 
     res.json(cambios);
   } catch (e) {
-    res.status(e.status || 500).json({ error: e.message });
+    responderError(res, e);
   }
 };
 
