@@ -1651,17 +1651,25 @@ function verificarCambiosVuelos() {
       document.getElementById('sp-verificar-cambios').classList.remove('show');
       document.getElementById('txt-verificar-cambios').textContent = 'Verificar cambios en vuelos';
 
-      if (cambios.length === 0) {
-        mostrarMsg('msg-verificar-cambios', '✅ Sin cambios detectados en tus reservas.', 'ok');
+      // Respuesta: { mailsLeidos, reservas: [{ codigo, titular, estadoAntes, estadoAhora, abre, eventos }] }
+      var reservas = (cambios && cambios.reservas) || [];
+      var abiertas = reservas.filter(function(r) { return r.estadoAhora === 'Abierto' && r.estadoAntes !== 'Abierto'; });
+      var actualizadas = reservas.filter(function(r) { return r.eventos.length; });
+      if (!actualizadas.length && !abiertas.length) {
+        mostrarMsg('msg-verificar-cambios', '✅ Sin cambios nuevos en tus vuelos.', 'ok');
         return;
       }
-
-      var detalle = cambios.map(function(c) {
-        var partes = c.cambios.map(function(d) { return d.campo + ': ' + d.antes + ' → ' + d.ahora; }).join(', ');
-        return c.codigo + ' (' + c.titular + '): ' + partes;
-      }).join(' | ');
-
-      mostrarMsg('msg-verificar-cambios', '✏️ Se actualizaron ' + cambios.length + ' reserva(s). ' + detalle, 'error');
+      var fmtMin = function(m) { var a = Math.abs(m), t = a >= 60 ? Math.floor(a / 60) + ' h ' + (a % 60 ? (a % 60) + ' min' : '') : a + ' min'; return (m < 0 ? 'se adelantó ' : 'se atrasó ') + t.trim(); };
+      var txt = '';
+      if (abiertas.length) {
+        txt += '🔓 Quedaron ABIERTO ' + abiertas.length + ': ' + abiertas.map(function(r) {
+          var ev = r.eventos.filter(function(e) { return e.abre; }).pop();
+          return r.codigo + (ev ? ' (' + ev.tramo.toLowerCase() + ' ' + fmtMin(ev.minutos) + ')' : '');
+        }).join(', ') + '. ';
+      }
+      var otras = actualizadas.length - abiertas.length;
+      if (otras > 0) txt += '✏️ ' + otras + ' reserva(s) con horarios actualizados.';
+      mostrarMsg('msg-verificar-cambios', txt, abiertas.length ? 'error' : 'info');
       cargarReservas();
     })
     .catch(function(err) {

@@ -1,133 +1,103 @@
+// «Verificar cambios en vuelos»: lee en tu Gmail los mails nuevos de cada reserva (confirmaciones de itinerario
+// y modificaciones de JetSMART), actualiza los tramos y aplica la regla de «Abierto» (ver lib/reglaAbierto.js).
+// No toca el estado salvo para dejarla «Abierto». ?simular=1 muestra qué haría sin escribir nada.
 const cors = require('../lib/cors');
 const { isAuthenticated } = require('../lib/auth');
-const { getSheetsClient, SHEET_ID } = require('../lib/sheets');
-const { getGmailClient, buscarEmailPorCodigo, mapConcurrencia, responderError } = require('../lib/gmail');
-const { parsearConfirmacion, iataACiudad, padHora, MESES } = require('../lib/jetsmart');
+const { getSheetsClient, SHEET_ID, getSheetGid } = require('../lib/sheets');
+const { getGmailClient, mapConcurrencia, responderError, extraerHtml } = require('../lib/gmail');
+const { aplicarMails, norm } = require('../lib/reglaAbierto');
 
 const SHEET_VUELOS = 'Vuelos JetSMART';
+const HOJA_PROCESADOS = 'MailsProcesados';
+const Q_MAILS = '((from:jetsmart@mg.jetsmart.com subject:Itinerario) OR from:contacto@ai.jetsmart.com)';
 
-// Columnas de la hoja (0-indexed) para cada tramo, en el mismo orden que construirFila().
-const COL_IDA    = { fecha: 6,  vuelo: 7,  origen: 8,  salida: 9,  destino: 10, llegada: 11 };
-const COL_VUELTA = { fecha: 12, vuelo: 13, origen: 14, salida: 15, destino: 16, llegada: 17 };
+async function leerProcesados(sheets) {
+  const gid = await getSheetGid(sheets, SHEET_ID, HOJA_PROCESADOS);
+  if (gid === null) return null;
+  const r = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: HOJA_PROCESADOS + '!A1:A5000' });
+  return new Set((r.data.values || []).map((f) => f[0]).filter(Boolean));
+}
+
+async function guardarProcesados(sheets, ids) {
+  if (!ids.length) return;
+  if ((await getSheetGid(sheets, SHEET_ID, HOJA_PROCESADOS)) === null) {
+    await sheets.spreadsheets.batchUpdate({ spreadsheetId: SHEET_ID, requestBody: { requests: [
+      { addSheet: { properties: { title: HOJA_PROCESADOS, hidden: true } } }] } });
+  }
+  await sheets.spreadsheets.values.append({
+    spreadsheetId: SHEET_ID, range: HOJA_PROCESADOS + '!A:B', valueInputOption: 'RAW',
+    requestBody: { values: ids.map((id) => [id, new Date().toISOString()]) },
+  });
+}
+
+// Gmail limita consultas por minuto: si se pasa, espera y reintenta.
+async function conReintento(fn) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) {
+      const cuota = /Quota exceeded|rateLimitExceeded|userRateLimitExceeded|Too Many Requests/i.test(String(e.message)) || e.code === 429;
+      if (!cuota || i >= 5) throw e;
+      await new Promise((r) => setTimeout(r, 2000 * 2 ** i));
+    }
+  }
+}
+
+async function mailsNuevos(gmail, codigo, procesados) {
+  const r = await conReintento(() => gmail.users.messages.list({ userId: 'me', q: `${codigo} ${Q_MAILS}`, maxResults: 30 }));
+  const ids = (r.data.messages || []).map((m) => m.id).filter((id) => !procesados.has(id));
+  const mails = [];
+  for (const id of ids) {
+    const msg = await conReintento(() => gmail.users.messages.get({ userId: 'me', id, format: 'full' }));
+    const from = ((msg.data.payload.headers || []).find((h) => h.name.toLowerCase() === 'from') || {}).value || '';
+    mails.push({ id, ms: Number(msg.data.internalDate), tipo: /contacto@ai\.jetsmart\.com/i.test(from) ? 'modificacion' : 'itinerario', html: extraerHtml(msg.data.payload) });
+  }
+  return mails.sort((a, b) => a.ms - b.ms);
+}
 
 module.exports = async function(req, res) {
   cors(res);
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (!isAuthenticated(req)) return res.status(401).json({ error: 'No autenticado' });
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  const simular = String((req.query || {}).simular || '') === '1';
 
   try {
     const sheets = getSheetsClient();
-    const resp = await sheets.spreadsheets.values.get({
-      spreadsheetId: SHEET_ID,
-      range: `${SHEET_VUELOS}!A1:R500`,
-    });
-    const data  = resp.data.values || [];
-    const filas = data.slice(1);
-
+    const resp = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `${SHEET_VUELOS}!A1:R500` });
+    const filas = (resp.data.values || []).slice(1);
     const porCodigo = {};
-    filas.forEach((f, i) => { if (f[0]) porCodigo[f[0].trim()] = { fila: i + 2, row: f }; });
+    filas.forEach((f, i) => { const c = (f[0] || '').trim(); if (/^[A-Z0-9]{6}$/.test(c)) porCodigo[c] = { fila: i + 2, row: f }; });
     const codigos = Object.keys(porCodigo);
 
-    // Busqueda dirigida por codigo (no un escaneo de los ultimos N emails):
-    // asi una reserva vieja con un cambio real no se pierde solo porque hay
-    // muchos emails mas nuevos de otras reservas en el medio.
+    const procesados = (await leerProcesados(sheets)) || new Set();
     const gmail = await getGmailClient();
-    const bodiesPorCodigo = await mapConcurrencia(codigos, 8, codigo => buscarEmailPorCodigo(gmail, codigo));
+    const mailsPorCodigo = await mapConcurrencia(codigos, 3, (c) => mailsNuevos(gmail, c, procesados));
 
-    const cambios = [];
-    const data2update = [];
-
+    const resultado = [];
+    const data = [];
+    const idsNuevos = [];
     codigos.forEach((codigo, i) => {
-      const body = bodiesPorCodigo[i];
-      if (!body) return; // sin email de itinerario para esta reserva
-
-      const parsed = parsearConfirmacion(body);
-      if (!parsed || parsed.codigo !== codigo) return;
-
-      const existente = porCodigo[codigo];
-
-      const diffs = [];
-      const updates = {};
-
-      compararTramo('IDA', parsed.ida, existente.row, COL_IDA, diffs, updates);
-      compararTramo('VUELTA', parsed.vuelta, existente.row, COL_VUELTA, diffs, updates);
-
-      if (diffs.length === 0) return;
-
-      // Si cambió la fecha de ida, recalcular Año/Mes (columnas E/F)
-      if (updates[COL_IDA.fecha] !== undefined) {
-        const partes = updates[COL_IDA.fecha].split('/');
-        updates[4] = partes[2] || '';
-        updates[5] = partes[1] ? MESES[parseInt(partes[1]) - 1] : '';
+      const mails = mailsPorCodigo[i];
+      mails.forEach((m) => idsNuevos.push(m.id));
+      if (!mails.length) return;
+      const { fila, row } = porCodigo[codigo];
+      const r = aplicarMails(row, codigo, mails);
+      for (let col = 1; col < 18; col++) {
+        if (norm(r.row[col]) !== norm(row[col])) {
+          data.push({ range: `${SHEET_VUELOS}!${String.fromCharCode(65 + col)}${fila}`, values: [[r.row[col] || '']] });
+        }
       }
-
-      updates[1] = 'Pendiente'; // columna B: estado
-
-      Object.keys(updates).forEach(col => {
-        const letra = String.fromCharCode(65 + parseInt(col));
-        data2update.push({ range: `${SHEET_VUELOS}!${letra}${existente.fila}`, values: [[updates[col]]] });
-      });
-
-      cambios.push({ codigo: parsed.codigo, titular: parsed.titular, cambios: diffs });
+      if (r.eventos.length || r.row[1] !== row[1]) {
+        resultado.push({ codigo, titular: row[3] || '', estadoAntes: row[1] || '', estadoAhora: r.row[1] || '', abre: r.abre, eventos: r.eventos });
+      }
     });
 
-    if (data2update.length > 0) {
-      await sheets.spreadsheets.values.batchUpdate({
-        spreadsheetId: SHEET_ID,
-        // RAW (no USER_ENTERED): los valores ya vienen formateados exactamente
-        // como deben guardarse (dd/mm/yyyy, HH:MM) — USER_ENTERED hace que Sheets
-        // los reinterprete como fecha/hora reales y a veces los reformatea
-        // (ej. pierde el cero a la izquierda del dia).
-        requestBody: { valueInputOption: 'RAW', data: data2update },
-      });
+    if (!simular) {
+      // RAW: los valores ya vienen como deben guardarse (dd/mm/yyyy, HH:MM).
+      if (data.length) await sheets.spreadsheets.values.batchUpdate({ spreadsheetId: SHEET_ID, requestBody: { valueInputOption: 'RAW', data } });
+      await guardarProcesados(sheets, [...new Set(idsNuevos)]);
     }
-
-    res.json(cambios);
+    res.json({ simulado: simular, mailsLeidos: idsNuevos.length, celdas: simular ? data.map((d) => d.range.split('!')[1] + '=' + d.values[0][0]) : data.length, reservas: resultado });
   } catch (e) {
     responderError(res, e);
   }
 };
-
-function compararTramo(nombre, tramo, row, col, diffs, updates) {
-  const fechaGuardada = (row[col.fecha] || '').trim();
-
-  if (!tramo) {
-    // El email ya no tiene este tramo (ej: pasó de ida y vuelta a solo ida).
-    if (fechaGuardada) {
-      diffs.push({ campo: nombre + ' fecha', antes: fechaGuardada, ahora: '(sin tramo)' });
-      Object.keys(col).forEach(campo => { updates[col[campo]] = ''; });
-    }
-    return;
-  }
-
-  const nuevo = {
-    fecha:   tramo.fecha || '',
-    vuelo:   tramo.vuelo || '',
-    origen:  tramo.origen  ? iataACiudad(tramo.origen)  : '',
-    salida:  padHora(tramo.salida),
-    destino: tramo.destino ? iataACiudad(tramo.destino) : '',
-    llegada: padHora(tramo.llegada),
-  };
-
-  // Campos donde solo comparamos "en sustancia" (ignorando acentos/mayúsculas u
-  // horas sin ceros a la izquierda) para no disparar falsos cambios de formato.
-  const NORMALIZAR = { origen: normalizarCiudad, destino: normalizarCiudad, salida: padHora, llegada: padHora };
-
-  Object.keys(nuevo).forEach(campo => {
-    const antesRaw = (row[col[campo]] || '').trim();
-    const ahora = nuevo[campo];
-    if (!ahora) return;
-    const normalizar = NORMALIZAR[campo];
-    const sonIguales = normalizar ? normalizar(antesRaw) === normalizar(ahora) : antesRaw === ahora;
-    if (!sonIguales) {
-      diffs.push({ campo: nombre + ' ' + campo, antes: antesRaw || '(vacío)', ahora });
-      updates[col[campo]] = ahora;
-    }
-  });
-}
-
-function normalizarCiudad(s) {
-  return String(s || '').trim().toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '');
-}
