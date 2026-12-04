@@ -39,6 +39,7 @@ module.exports = async function(req, res) {
         salidaVuelta:  (r[15] || '').trim(),
         destinoVuelta: (r[16] || '').trim(),
         llegadaVuelta: (r[17] || '').trim(),
+        escalas:       (r[18] || '').trim(),
         devolucion:    (r[21] || '').trim(),
       });
     }

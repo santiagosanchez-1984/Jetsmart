@@ -56,7 +56,7 @@ async function insertarOrdenado(sheets, gid, fila) {
   if (!fechaNueva) {
     await sheets.spreadsheets.values.append({
       spreadsheetId: SHEET_ID,
-      range: `${SHEET_VUELOS}!A:R`,
+      range: `${SHEET_VUELOS}!A:S`,
       valueInputOption: 'USER_ENTERED',
       requestBody: { values: [fila] },
     });
@@ -77,7 +77,7 @@ async function insertarOrdenado(sheets, gid, fila) {
   if (pos === -1) {
     await sheets.spreadsheets.values.append({
       spreadsheetId: SHEET_ID,
-      range: `${SHEET_VUELOS}!A:R`,
+      range: `${SHEET_VUELOS}!A:S`,
       valueInputOption: 'USER_ENTERED',
       requestBody: { values: [fila] },
     });
@@ -98,7 +98,7 @@ async function insertarOrdenado(sheets, gid, fila) {
 
   await sheets.spreadsheets.values.update({
     spreadsheetId: SHEET_ID,
-    range: `${SHEET_VUELOS}!A${pos}:R${pos}`,
+    range: `${SHEET_VUELOS}!A${pos}:S${pos}`,
     valueInputOption: 'USER_ENTERED',
     requestBody: { values: [fila] },
   });

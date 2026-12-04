@@ -640,6 +640,9 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
 .mv-tr-linea i { flex: 1; border-top: 2px dashed #c5d1e2; }
 .mv-tr-linea i:last-child { position: relative; }
 .mv-tr-linea i:last-child::after { content: ""; position: absolute; right: -2px; top: -6px; border: 5px solid transparent; border-left: 7px solid #c5d1e2; }
+.mv-escala { font-size: 12.5px; color: #5a6779; background: #f4f7fb; border-radius: 8px; padding: 4px 9px; margin: -2px 0 8px; display: inline-block; }
+.mv-escala b { color: #24344d; }
+.mv-mas1 { font-size: 11px; color: #e8590c; font-weight: 800; }
 .mv-tr-solo { color: #5a6779; font-size: 13.5px; }
 .mv-pase { display: grid; grid-template-columns: minmax(0,1fr) 172px; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid #e1e7f0; }
 .mv-pase .mv-main { padding: 18px 22px 20px; min-width: 0; }
@@ -1499,15 +1502,26 @@ function tramoHtml(r, t) {
   var aviso = c ? '<span class="mv-cambio">' + (c.min != null ? 'Cambió ' + esc(fmtMin(c.min)) : 'Cambió el horario') + '</span>' : '';
   return '<div class="mv-tr">' +
     '<div class="mv-tr-top"><span class="mv-tr-tipo">' + (t === 'ida' ? 'Ida' : 'Vuelta') + '</span><b>' + esc(fLarga(f)) + anio + '</b><span class="mv-tr-vu">' + esc(v) + '</span>' + aviso + '</div>' +
+    escalasHtml(r, t) +
     '<div class="mv-tr-ruta">' +
       '<div><div class="mv-tr-iata">' + esc(iata(o)) + '</div><div class="mv-tr-hora">' + horaSal + '</div><div class="mv-tr-ciu">' + esc(ciudad(o)) + '</div></div>' +
       '<div class="mv-tr-linea"><i></i>' + AVION_DER + '<i></i></div>' +
       '<div class="d"><div class="mv-tr-iata">' + esc(iata(d)) + '</div><div class="mv-tr-hora">' + horaLlegada(sal, lle, c) + '</div><div class="mv-tr-ciu">' + esc(ciudad(d)) + '</div></div>' +
     '</div></div>';
 }
+// Escalas (columna S «Tramos adicionales»): «Ida: AEP 11:20→COR 12:48 JA3100 | Vuelta: …»
+function escalasHtml(r, t) {
+  var parte = (r.escalas || '').split(' | ').filter(function(x) { return x.indexOf(t === 'ida' ? 'Ida: ' : 'Vuelta: ') === 0; })[0];
+  if (!parte) return '';
+  return parte.replace(/^(Ida|Vuelta): /, '').split(', ').map(function(x) {
+    var m = x.match(/^([A-Z]{3}) (\d{1,2}:\d{2})→([A-Z]{3}) (\d{1,2}:\d{2})? ?(JA\d+)?/);
+    return m ? '<div class="mv-escala">Escala en <b>' + esc(m[1]) + '</b> · cambia de avión: sale ' + esc(m[2]) + (m[5] ? ' · ' + esc(m[5]) : '') + '</div>' : '';
+  }).join('');
+}
 // Llegada: si la planilla ya tiene el horario nuevo, es la guardada; si no, se corre lo mismo que la salida.
 function horaLlegada(sal, lle, c) {
-  if (!c || sal === c.ahora || !lle) return esc(lle || '');
+  var mas1 = function(h) { return sal && h && h.padStart(5, '0') < sal.padStart(5, '0') ? ' <sup class="mv-mas1">+1</sup>' : ''; };
+  if (!c || sal === c.ahora || !lle) return esc(lle || '') + mas1(lle);
   if (c.min == null) return '&nbsp;';
   var m = lle.split(':'), t = ((+m[0] * 60 + +m[1] + c.min) % 1440 + 1440) % 1440;
   return '<span class="mv-nueva">' + String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0') + '</span>';
