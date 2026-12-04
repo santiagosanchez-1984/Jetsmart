@@ -10,7 +10,9 @@ const { agregarNovedades } = require('../lib/novedades');
 
 const SHEET_VUELOS = 'Vuelos JetSMART';
 const HOJA_PROCESADOS = 'MailsProcesados';
-const Q_MAILS = '((from:jetsmart@mg.jetsmart.com subject:Itinerario) OR from:contacto@ai.jetsmart.com)';
+// Mails tuyos de JetSMART (asunto viejo «Confirmación Itinerario», nuevo «Confirmación de compra», en inglés «Purchase Confirmation»)
+// + modificaciones que manda JetSMART.
+const Q_MAILS = '((from:jetsmart@mg.jetsmart.com (subject:Itinerario OR subject:"Confirmación de compra" OR subject:"Purchase Confirmation")) OR from:contacto@ai.jetsmart.com)';
 
 async function leerProcesados(sheets) {
   const gid = await getSheetGid(sheets, SHEET_ID, HOJA_PROCESADOS);
@@ -67,9 +69,11 @@ module.exports = async function(req, res) {
     const filas = (resp.data.values || []).slice(1);
     const porCodigo = {};
     filas.forEach((f, i) => { const c = (f[0] || '').trim(); if (/^[A-Z0-9]{6}$/.test(c)) porCodigo[c] = { fila: i + 2, row: f }; });
-    const codigos = Object.keys(porCodigo);
+    // ?codigo=XXXXXX revisa una sola reserva; con &todos=1 vuelve a leer también los mails ya procesados.
+    const solo = String((req.query || {}).codigo || '').toUpperCase();
+    const codigos = solo ? Object.keys(porCodigo).filter((c) => c === solo) : Object.keys(porCodigo);
 
-    const procesados = (await leerProcesados(sheets)) || new Set();
+    const procesados = String((req.query || {}).todos || '') === '1' ? new Set() : ((await leerProcesados(sheets)) || new Set());
     const gmail = await getGmailClient();
     const mailsPorCodigo = await mapConcurrencia(codigos, 3, (c) => mailsNuevos(gmail, c, procesados));
 

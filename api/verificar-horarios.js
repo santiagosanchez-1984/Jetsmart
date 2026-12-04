@@ -22,7 +22,8 @@ module.exports = async function(req, res) {
     const data  = resp.data.values || [];
     const filaDe = {};
     data.forEach((r, i) => { if (i > 0 && r[0]) filaDe[r[0]] = i + 1; });
-    const filas = data.slice(1).filter(r => r[0] && /^[A-Z0-9]{6}$/.test(r[0]));
+    const solo = String((req.query || {}).codigo || '').toUpperCase(); // ?codigo=XXXXXX → una sola reserva
+    const filas = data.slice(1).filter(r => r[0] && /^[A-Z0-9]{6}$/.test(r[0]) && (!solo || r[0] === solo));
     const hoy   = getHoy();
 
     const aChequear = [];
