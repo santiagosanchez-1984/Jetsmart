@@ -49,19 +49,32 @@ nav button b { background: #e8590c; color: #fff; border-radius: 999px; font-size
 .mv-ct { display: none; }
 header { padding-top: env(safe-area-inset-top); }
 @media (max-width: 560px) { .mv-marca p { display: none; } .mv-revisar { padding: 9px 12px; } .mv-salir { padding: 9px; } .mv-salir span { display: none; } }
-/* ── Celular: barra de navegación abajo, como app ── */
+/* ── Celular: solo el listado + menú al costado ── */
+.mv-menu { display: none; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); color: #fff; border-radius: 9px; padding: 8px; cursor: pointer; flex: none; }
+.mv-drawer { position: fixed; inset: 0; z-index: 80; visibility: hidden; }
+.mv-drawer.on { visibility: visible; }
+.mv-dr-fondo { position: absolute; inset: 0; background: rgba(8,24,48,.45); opacity: 0; transition: opacity .2s; }
+.mv-drawer.on .mv-dr-fondo { opacity: 1; }
+.mv-drawer aside { position: absolute; top: 0; bottom: 0; left: 0; width: min(78vw, 290px); background: #fff; box-shadow: 6px 0 24px rgba(0,0,0,.18); transform: translateX(-100%); transition: transform .22s ease; display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom)); overflow-y: auto; }
+.mv-drawer.on aside { transform: none; }
+.mv-dr-tit { display: flex; align-items: center; gap: 10px; padding: 4px 10px 16px; font: 900 19px 'Red Hat Display', sans-serif; color: #0b2e59; border-bottom: 1px solid #e3e9f2; margin-bottom: 8px; }
+.mv-dr-it { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; text-align: left; padding: 13px 12px; border-radius: 10px; font: 700 15.5px 'Red Hat Text', sans-serif; color: #24344d; cursor: pointer; }
+.mv-dr-it .mv-ni { display: block; color: #6b7a90; }
+.mv-dr-it.on { background: #fff3eb; color: #e8590c; }
+.mv-dr-it.on .mv-ni { color: #e8590c; }
+.mv-dr-it b { margin-left: auto; background: #f2b01e; color: #3a2600; border-radius: 999px; font-size: 12px; padding: 1px 8px; }
+.mv-dr-salir { margin-top: auto; border-top: 1px solid #e3e9f2; border-radius: 0; padding-top: 16px; color: #c92a2a; }
 @media (max-width: 600px) {
-  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid #dbe3ee; box-shadow: 0 -4px 18px rgba(11,46,89,.08); gap: 0; overflow: visible; padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); }
-  header nav button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; color: #6b7a90; border-bottom: 0; border-radius: 10px; position: relative; font-size: 11.5px; font-weight: 700; }
-  header nav button:hover { color: #0b2e59; }
-  header nav button.active { color: #e8590c; border-bottom: 0; background: #fff3eb; }
-  .mv-ni { display: block; }
-  .mv-lg { display: none; } .mv-ct { display: inline; }
-  .mv-nl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  header nav button b { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; font-size: 10px; padding: 0 5px; line-height: 16px; }
-  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .mv-menu { display: block; }
+  header nav, .mv-salir { display: none; }
   .mv-top { padding: 12px 0; }
+  #tab-reservas .mv-g1 { display: none; }
+  #mv-reservas-card { margin-top: 0; }
+  .mv-marca h1 { font-size: 19px; white-space: nowrap; }
+  .mv-marca { gap: 8px; }
 }
+
+.mv-btn[hidden] { display: none !important; }
 
 /* ── Main layout ── */
 main { max-width: 1240px; margin: 0 auto; padding: 22px max(4vw, 16px) 40px; }
@@ -690,6 +703,7 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
 <header>
   <div class="mv-wrap">
     <div class="mv-top">
+      <button class="mv-menu" onclick="menu(true)" aria-label="Abrir menú"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="mv-marca">
         <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="flex:none"><rect width="34" height="34" rx="9" fill="#e8590c"/><g transform="translate(17 17) rotate(45) translate(-12 -12) translate(3.6 3.6) scale(.7)"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fff"/></g></svg>
         <div style="min-width:0"><h1>Mis Vuelos</h1><p id="header-sub">Cargando...</p></div>
@@ -707,6 +721,19 @@ tbody td { padding: 10px 12px; vertical-align: middle; }
     </nav>
   </div>
 </header>
+<div class="mv-drawer" id="mv-drawer" aria-hidden="true">
+  <div class="mv-dr-fondo" onclick="menu(false)"></div>
+  <aside>
+    <div class="mv-dr-tit">Mis Vuelos</div>
+    <button class="mv-dr-it" data-ir="reservas" onclick="menu(false);showTab('reservas')"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Reservas</button>
+    <button class="mv-dr-it" data-ir="abiertos" onclick="menu(false);verAbiertos()"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 9.9-1"/><rect x="4" y="11" width="16" height="10" rx="2"/></svg>Abiertos<b id="dr-abiertos">–</b></button>
+    <button class="mv-dr-it" data-ir="buscar" onclick="menu(false);showTab('buscar')"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Buscar vuelos</button>
+    <button class="mv-dr-it" data-ir="alertas" onclick="menu(false);showTab('alertas')"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>Alertas de precio</button>
+    <button class="mv-dr-it" data-ir="estadisticas" onclick="menu(false);showTab('estadisticas')"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Estadísticas</button>
+    <button class="mv-dr-it" data-ir="indicadores" onclick="menu(false);showTab('indicadores')"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12l6.4 6.4"/></svg>Indicadores</button>
+    <button class="mv-dr-it mv-dr-salir" onclick="cerrarSesion()"><svg class="mv-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg>Cerrar sesión</button>
+  </aside>
+</div>
 
 <!-- Aviso: venció el permiso de Gmail (la app lo detecta sola y deja renovarlo acá mismo) -->
 <div id="banner-gmail" style="display:none;margin:16px auto 0;width:calc(100% - 32px);max-width:1068px;box-sizing:border-box;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:600;align-items:center;gap:12px;flex-wrap:wrap"></div>
@@ -1266,6 +1293,18 @@ function poblarDropdownsBuscar() {
 }
 
 // ── Tabs ───────────────────────────────────────────────────────
+function menu(abrir) {
+  var d = document.getElementById('mv-drawer');
+  if (abrir) {
+    var act = document.querySelector('nav button.active');
+    var k = act ? (act.getAttribute('data-tab') || act.getAttribute('data-accion')) : 'reservas';
+    d.querySelectorAll('.mv-dr-it').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-ir') === k); });
+  }
+  d.classList.toggle('on', !!abrir);
+  d.setAttribute('aria-hidden', abrir ? 'false' : 'true');
+}
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') menu(false); });
+
 function showTab(nombre) {
   document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
   document.querySelectorAll('nav button').forEach(function(b)  { b.classList.toggle('active', b.getAttribute('data-tab') === nombre); });
@@ -1415,7 +1454,7 @@ function paseHtml(r, extra) {
 }
 
 // ── Inicio ──
-var mvFiltro = '', mvCuantos = 12, mvAbierta = null;
+var mvFiltro = '', mvCuantos = 1000, mvAbierta = null;
 
 function renderInicio() {
   renderProximo();
@@ -1456,6 +1495,7 @@ function renderEstados() {
     return '<button onclick="filtrarEstado(\'' + e + '\')"><b>' + (c[e] || 0) + '</b><span><i style="background:' + MV_COLOR[e] + '"></i>' + nombres[e] + '</span></button>';
   }).join('');
   document.getElementById('nav-abiertos').textContent = c.Abierto || 0;
+  document.getElementById('dr-abiertos').textContent = c.Abierto || 0;
 }
 
 function renderAbiertos() {
@@ -1564,7 +1604,7 @@ function copiarItinerario(codigo, btn) {
 }
 
 function filtrarEstado(e) {
-  mvFiltro = e; mvCuantos = 12;
+  mvFiltro = e; mvCuantos = 1000;
   document.querySelectorAll('#mv-fil .mv-chip').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-f') === e); });
   renderTabla();
 }
@@ -1584,8 +1624,8 @@ function abrirReserva(codigo) {
 
 document.addEventListener('DOMContentLoaded', function() {
   document.querySelectorAll('#mv-fil .mv-chip').forEach(function(b) { b.onclick = function() { filtrarEstado(b.getAttribute('data-f')); }; });
-  document.getElementById('mv-buscar').oninput = function() { mvCuantos = 12; renderTabla(); };
-  document.getElementById('mv-titular').onchange = function() { mvCuantos = 12; renderTabla(); };
+  document.getElementById('mv-buscar').oninput = function() { mvCuantos = 1000; renderTabla(); };
+  document.getElementById('mv-titular').onchange = function() { mvCuantos = 1000; renderTabla(); };
   document.getElementById('mv-vermas').onclick = function() { mvCuantos += 20; renderTabla(); };
 });
 
