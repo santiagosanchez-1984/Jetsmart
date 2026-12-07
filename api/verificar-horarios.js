@@ -46,8 +46,9 @@ module.exports = async function(req, res) {
     const cambios   = [];
     const abrir     = {};
     for (const item of aChequear) {
-      if (!cacheDisp[item.origen]) cacheDisp[item.origen] = await fetchDisponibilidad(item.origen);
-      const vuelos = cacheDisp[item.origen];
+      const clave = item.origen + '|' + item.fecha; // un pedido chico por origen y día
+      if (!cacheDisp[clave]) cacheDisp[clave] = await fetchDisponibilidad(item.origen, item.fecha);
+      const vuelos = cacheDisp[clave];
       const enc = vuelos.find(v => v.fn === item.vuelo && v.fecha === item.fecha);
       if (enc && enc.hora !== item.horaGuardada) {
         const diff = diffMinutos(item.horaGuardada, enc.hora);
